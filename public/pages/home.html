@@ -183,27 +183,17 @@
             <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Firm Leadership</span>
             <h2 class="font-serif text-3xl md:text-5xl font-semibold mb-6 text-themeText">Guided by elite financial minds.</h2>
             <p class="text-themeMuted font-light text-lg mb-8 leading-relaxed">Our Chartered Accountants lead the firm’s financial advisory, with technology supporting secure records, efficient workflows, and clearer reporting for clients.</p>
-            <button onclick="navigateToLeadership()" class="px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold border border-gold text-gold hover:bg-gold hover:text-navy transition-colors interactable">
+            <a href="/about" onclick="event.preventDefault(); navigateToLeadership()" class="px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold border border-gold text-gold hover:bg-gold hover:text-navy transition-colors interactable inline-flex">
                 Meet the Partners
-            </button>
+            </a>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl w-full mx-auto">
-            <button type="button" onclick="navigateToLeadership()" aria-label="View CA Rojina Dongol on the About page" class="team-card group block w-full text-center rounded-xl border border-themeBorder bg-themeSurface p-6 hover:border-gold transition-colors interactable">
-                <div class="team-portrait team-portrait--round w-32 h-32 mx-auto mb-5">
-                    <span class="team-portrait__monogram" aria-hidden="true">RD</span>
-                    <img src="/assets/rojina.png" alt="Portrait of CA Rojina Dongol" width="256" height="256" loading="lazy" decoding="async" onerror="this.hidden = true">
-                </div>
-                <span class="font-serif text-xl font-semibold text-themeText block group-hover:text-gold transition-colors">CA Rojina Dongol</span>
-                <span class="text-themeMuted text-sm block mt-1">Chartered Accountant</span>
-            </button>
-            <button type="button" onclick="navigateToLeadership()" aria-label="View CA Kritika Paneru on the About page" class="team-card group block w-full text-center rounded-xl border border-themeBorder bg-themeSurface p-6 hover:border-gold transition-colors interactable">
-                <div class="team-portrait team-portrait--round w-32 h-32 mx-auto mb-5">
-                    <span class="team-portrait__monogram" aria-hidden="true">KP</span>
-                    <img src="/assets/kritika.png" alt="Portrait of CA Kritika Paneru" width="256" height="256" loading="lazy" decoding="async" onerror="this.hidden = true">
-                </div>
-                <span class="font-serif text-xl font-semibold text-themeText block group-hover:text-gold transition-colors">CA Kritika Paneru</span>
-                <span class="text-themeMuted text-sm block mt-1">Chartered Accountant</span>
-            </button>
+        <div class="expert-teaser rounded-xl border border-themeBorder bg-themeSurface p-8 md:p-12 text-center">
+            <i data-lucide="users-round" class="w-12 h-12 text-gold mx-auto mb-6" aria-hidden="true"></i>
+            <h3 class="font-serif text-2xl md:text-3xl font-semibold text-themeText mb-4">Meet Our Experts</h3>
+            <p class="text-themeMuted font-light leading-relaxed max-w-lg mx-auto mb-7">Discover the people and experience behind Ugratara’s audit, tax, and financial advisory services.</p>
+            <a href="/about" onclick="event.preventDefault(); navigateToLeadership()" class="inline-flex items-center gap-2 text-gold text-xs uppercase tracking-widest font-semibold hover:text-themeText transition-colors interactable">
+                Explore the team <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
         </div>
     </div>
 </section>

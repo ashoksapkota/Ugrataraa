@@ -2,6 +2,7 @@ const express = require('express');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const nodemailer = require('nodemailer');
 const Parser = require('rss-parser');
+const fs = require('node:fs');
 const path = require('path'); // Added this to ensure path.join works perfectly
 require('dotenv').config();
 const cors = require('cors');
@@ -47,6 +48,17 @@ app.use('/api/', globalLimiter);
 
 app.use(express.static('public'));
 app.use(express.json());
+
+app.get('/hari-sapkota', (req, res, next) => {
+    fs.readFile(path.join(__dirname, 'public', 'index.html'), 'utf8', (error, html) => {
+        if (error) return next(error);
+        const indexHtml = html.replace(
+            '<meta name="robots" content="index, follow">',
+            '<meta name="robots" content="noindex, nofollow">'
+        );
+        res.set('X-Robots-Tag', 'noindex, nofollow').type('html').send(indexHtml);
+    });
+});
 
 // --- 1. EMAIL SETUP (Nodemailer) ---
 const transporter = nodemailer.createTransport({
@@ -98,9 +110,11 @@ app.post('/api/contact', async (req, res) => {
 // B. Live RSS News Route
 app.get('/api/news', async (req, res) => {
     try {
-        console.log("Fetching live news from Google News (Nepal Business)...");
+        console.log("Fetching live financial and regulatory news for Nepal...");
 
-        const feed = await parser.parseURL('https://news.google.com/rss/search?q=Nepal+economy+OR+finance+OR+business&hl=en-US&gl=US&ceid=US:en');
+        const query = 'Nepal (economy OR finance OR business OR "Nepal Rastra Bank" OR NRB OR OCR OR "Office of Company Registrar" OR IRD OR "Inland Revenue Department")';
+        const feedUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
+        const feed = await parser.parseURL(feedUrl);
 
         if (!feed.items || feed.items.length === 0) {
             throw new Error("No articles found in feed.");
@@ -110,7 +124,7 @@ app.get('/api/news', async (req, res) => {
             title: item.title.split(' - ')[0],
             link: item.link,
             date: item.pubDate,
-            source: 'Google News'
+            source: item.source?.title || 'Google News'
         }));
 
         console.log("✅ Live news fetched successfully!");
@@ -122,9 +136,10 @@ app.get('/api/news', async (req, res) => {
         console.error('-----------------------\n');
 
         const guaranteedNews = [
-            { title: "Nepal Rastra Bank (NRB) reviews interest rate corridors in Q3 monetary policy", link: "https://nrb.org.np/", date: new Date().toISOString() },
-            { title: "Inland Revenue Department updates VAT and PAN registration guidelines for SMEs", link: "https://ird.gov.np/", date: new Date().toISOString() },
-            { title: "Ministry of Finance projects steady economic growth for FY 2082/83", link: "https://mof.gov.np/", date: new Date().toISOString() }
+            { title: "Check Nepal Rastra Bank's latest monetary policy, circulars, and notices", link: "https://www.nrb.org.np/", date: new Date().toISOString(), source: "Nepal Rastra Bank" },
+            { title: "Review current IRD tax circulars, filing dates, and taxpayer notices", link: "https://ird.gov.np/", date: new Date().toISOString(), source: "Inland Revenue Department" },
+            { title: "Find company registration and filing notices from the OCR", link: "https://ocr.gov.np/", date: new Date().toISOString(), source: "Office of Company Registrar" },
+            { title: "Ugratara Advisors: audit, tax, and financial advisory in Nepal", link: "https://www.ugrataraadvisors.com.np/contact", date: new Date().toISOString(), source: "Ugratara Advisors" }
         ];
         res.json({ success: true, data: guaranteedNews });
     }
@@ -133,7 +148,11 @@ app.get('/api/news', async (req, res) => {
 // C. Gemini AI Route
 const apiKey = process.env.GEMINI_API_KEY || "MISSING_KEY";
 const genAI = new GoogleGenerativeAI(apiKey);
-const SYSTEM_INSTRUCTION = `You are the AI Legal and Tax Assistant for Ugratara Advisors, an elite firm in Nepal. Answer questions regarding Nepalese corporate law, the Companies Act 2063, VAT Act 2052, Income Tax Act 2058, OCR, and IRD. Be professional, highly precise, and format your response in clean HTML (using <p>, <ul>, <li>, <strong>, <h3>). Do not use markdown wrappers. Keep answers under 300 words. Conclude with a note advising them to consult Ugratara human partners.`;
+const SYSTEM_INSTRUCTION = `You are Ugratara Advisors' informational assistant for Nepal tax, accounting, and corporate compliance. Respond in clear Markdown with concise headings, paragraphs, lists, and tables where useful; do not emit HTML or code fences. Keep answers under 300 words and distinguish general information from professional advice.
+
+Use FY 2083/84 as the current reference for tax questions on this site. The reference schedule is a unified individual schedule: first NPR 1,000,000 at 1% Social Security Tax (waived only where an applicable exemption is met), then 10% on the next NPR 500,000, 20% on the next NPR 1,000,000, 27% on the next NPR 1,500,000, and 29% above NPR 4,000,000. The supplied reference lists 25% as the standard corporate rate, 30% for banks, financial institutions, insurance, and telecom businesses, and 20% for qualifying special industries. It lists retirement-fund deductions up to the lowest of actual eligible contributions, NPR 500,000, or one-third of assessable income; education fees at 25% of annual tuition up to NPR 25,000; life insurance up to NPR 40,000; health insurance up to NPR 20,000; private house insurance up to NPR 10,000; a 10% rebate for a qualifying resident woman whose sole income is employment; and a conditional five-year startup exemption for eligible startups with annual turnover up to NPR 10 crore. Monthly salary TDS is due within 25 days after Nepali month-end.
+
+Treat these figures as reference information, not a substitute for checking enacted provisions. Do not invent or confidently state a rate, deadline, threshold, or eligibility condition not covered by reliable information. For uncertain or payment-specific rules, say what needs verification and direct users to current IRD guidance or a qualified adviser. Remind users that AI output is informational and recommend consulting Ugratara Advisors before filing or making a compliance decision.`;
 
 app.post('/api/gemini', aiLimiter, async (req, res) => {
     try {

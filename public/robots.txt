@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /components/
+Disallow: /hari-sapkota
 
 Sitemap: https://www.ugrataraadvisors.com.np/sitemap.xml

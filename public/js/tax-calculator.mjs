@@ -25,6 +25,56 @@ const currentYearSlabs = [
     { width: Infinity, rate: 0.29 }
 ];
 
+const remoteAreaAllowances = {
+    A: 50000,
+    B: 40000,
+    C: 30000,
+    D: 20000,
+    E: 10000
+};
+
+export function calculateAllowableDeductions({
+    assessableIncome,
+    retirementContribution = 0,
+    annualTuition = 0,
+    lifeInsurancePremium = 0,
+    healthInsurancePremium = 0,
+    houseInsurancePremium = 0,
+    remoteAreaCategory = ''
+}) {
+    const amounts = {
+        assessableIncome: Number(assessableIncome),
+        retirementContribution: Number(retirementContribution),
+        annualTuition: Number(annualTuition),
+        lifeInsurancePremium: Number(lifeInsurancePremium),
+        healthInsurancePremium: Number(healthInsurancePremium),
+        houseInsurancePremium: Number(houseInsurancePremium)
+    };
+
+    for (const [name, amount] of Object.entries(amounts)) {
+        if (!Number.isFinite(amount) || amount < 0) {
+            throw new RangeError(`${name} must be a non-negative finite number.`);
+        }
+    }
+
+    if (remoteAreaCategory && !Object.hasOwn(remoteAreaAllowances, remoteAreaCategory)) {
+        throw new RangeError('Remote area category must be A, B, C, D, E, or empty.');
+    }
+
+    const deductions = {
+        retirementFund: Math.min(amounts.retirementContribution, 500000, amounts.assessableIncome / 3),
+        educationFee: Math.min(amounts.annualTuition * 0.25, 25000),
+        lifeInsurance: Math.min(amounts.lifeInsurancePremium, 40000),
+        healthInsurance: Math.min(amounts.healthInsurancePremium, 20000),
+        houseInsurance: Math.min(amounts.houseInsurancePremium, 10000),
+        remoteAreaAllowance: remoteAreaAllowances[remoteAreaCategory] || 0
+    };
+
+    deductions.total = Object.values(deductions).reduce((total, amount) => total + amount, 0);
+    deductions.taxableIncome = Math.max(0, amounts.assessableIncome - deductions.total);
+    return deductions;
+}
+
 export function calculateIncomeTax({
     year,
     taxableIncome,
