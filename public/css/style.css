@@ -1221,6 +1221,22 @@ body::before {
     border-bottom: 0;
 }
 
+.tax-form-control {
+    color: var(--text);
+    background-color: var(--bg);
+    border-color: var(--border);
+    color-scheme: light;
+}
+
+.dark .tax-form-control {
+    color-scheme: dark;
+}
+
+.tax-form-control option {
+    color: var(--text);
+    background-color: var(--surface);
+}
+
 .ai-error {
     border-color: rgba(239, 68, 68, 0.45);
     color: #fca5a5;

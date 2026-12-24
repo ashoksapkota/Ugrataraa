@@ -148,9 +148,11 @@ test('FY 2083/84 tax calculations apply progressive brackets, deductions, and cr
 test('tax page presents the current schedule, deductions, disclaimer, TDS deadline, and calculator', () => {
     const page = read('public/pages/taxation.html');
     const app = read('public/js/app.js');
+    const css = read('public/css/style.css');
 
     assert.match(page, /Updated for FY 2083\/84 \(Dec 2026\)/);
     assert.match(page, /Based on Finance Act 2083 \(FY 2083\/84\)/);
+    assert.doesNotMatch(page, /PKF T\.R\. Upadhya/);
     assert.match(page, /NPR 10,00,000/);
     assert.match(page, /NPR 5,00,000/);
     assert.match(page, /25% of annual tuition, up to NPR 25,000/);
@@ -160,6 +162,10 @@ test('tax page presents the current schedule, deductions, disclaimer, TDS deadli
     assert.match(page, /within 25 days after the end of the Nepali month/);
     assert.match(page, /id="fy-2083-calculator"/);
     assert.match(page, /id="tax-comparison-form"/);
+    assert.match(page, /id="taxable-income"[^>]*class="tax-form-control/);
+    assert.match(page, /id="legacy-marital-status"[^>]*class="tax-form-control/);
+    assert.match(css, /\.tax-form-control\s*\{[^}]*color-scheme: light;/s);
+    assert.match(css, /\.dark \.tax-form-control\s*\{[^}]*color-scheme: dark;/s);
     assert.match(app, /initTaxCalculator\(appRoot\)/);
     assert.match(app, /initFY2083Calculator\(appRoot\)/);
 });
