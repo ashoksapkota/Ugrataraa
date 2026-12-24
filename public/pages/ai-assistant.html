@@ -1,88 +1,88 @@
-<section class="py-20 md:py-32 bg-themeBg min-h-[85vh] flex items-center">
-    <div class="max-w-7xl mx-auto px-6 lg:px-12 w-full">
-        <div class="text-center mb-12 reveal">
-            <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Ugratara AI</span>
-            <h1 class="font-serif text-4xl md:text-5xl font-semibold mb-4">Ugratara Compliance Hub.</h1>
-            <p class="text-themeMuted font-light text-sm max-w-2xl mx-auto">Access our virtual corporate lawyer for
-                instant queries, or generate a customized compliance checklist for your specific business structure in
-                Nepal.</p>
-        </div>
+<section class="ai-assistant-page py-10 md:py-14 bg-themeBg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 w-full">
+        <header class="text-center max-w-3xl mx-auto mb-8 reveal">
+            <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-3 block">Ugratara AI</span>
+            <h1 class="font-serif text-4xl md:text-5xl font-semibold mb-4">Nepal Compliance Assistant.</h1>
+            <p class="text-themeMuted leading-relaxed max-w-2xl mx-auto">Ask practical questions about Nepal tax, accounting, company compliance, or request a business checklist. Responses are informational and should be verified before filing.</p>
+        </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div
-                class="bg-themeSurface border border-themeBorder rounded-lg shadow-2xl reveal overflow-hidden flex flex-col h-[600px]">
-                <div id="ai-chat-box" class="chat-container flex-grow p-6 bg-themeBg border-b border-themeBorder">
-                    <div class="chat-msg msg-ai">
-                        <h3>Welcome to Ugratara Legal AI</h3>
-                        <p>I am trained on Nepalese corporate law and taxation. How may I assist your enterprise today?
-                            Try asking about:</p>
-                        <ul>
-                            <li>"What are the VAT registration thresholds in Nepal?"</li>
-                            <li>"Generate a compliance checklist for a new IT company."</li>
-                            <li>"Explain the penalty for late audit submission at OCR."</li>
-                        </ul>
-                        <p
-                            class="text-[10px] uppercase tracking-widest mt-4 opacity-70 border-t border-themeBorder pt-2">
-                            Disclaimer: AI-generated guidance. Consult Ugratara advisors for official legal advice.</p>
+        <div class="ai-assistant-layout grid grid-cols-1 xl:grid-cols-[minmax(0,1.55fr)_minmax(19rem,0.8fr)] gap-6 lg:gap-8">
+            <section class="ai-chat-card bg-themeSurface border border-themeBorder rounded-xl shadow-2xl overflow-hidden flex flex-col reveal" aria-labelledby="ai-chat-title">
+                <header class="ai-chat-header flex flex-wrap items-center justify-between gap-3 p-5 md:px-7 border-b border-themeBorder">
+                    <div>
+                        <h2 id="ai-chat-title" class="font-serif text-xl md:text-2xl font-semibold text-themeText">Ask Ugratara AI</h2>
+                        <p id="ai-assistant-status" class="text-xs text-themeMuted mt-1" role="status" aria-live="polite">Ready to help with Nepal tax and compliance questions.</p>
                     </div>
-                </div>
-                <div class="p-4 bg-themeSurface flex gap-4">
-                    <textarea id="ai-chat-input" rows="2"
-                        class="flex-grow bg-themeBg border border-themeBorder rounded p-3 text-themeText focus:outline-none focus:border-gold transition-colors text-sm resize-none"
-                        placeholder="Type your corporate compliance query here..."></textarea>
-                    <button id="btn-send-chat"
-                        class="btn-solid-gold px-6 rounded text-sm uppercase tracking-widest font-semibold interactable self-end py-3 flex items-center h-[50px]">
-                        <i data-lucide="send" class="w-4 h-4 mr-2"></i> Ask
-                    </button>
-                </div>
-            </div>
+                    <span class="ai-status-pill"><span aria-hidden="true"></span> Advisory assistant</span>
+                </header>
 
-            <div
-                class="bg-themeSurface border border-themeBorder rounded-lg shadow-2xl reveal p-8 flex flex-col h-[600px]">
-                <h3 class="font-serif text-2xl font-semibold mb-6 text-themeText">Smart Checklist Generator</h3>
-                <div class="space-y-4 mb-6">
-                    <select id="ai-check-type"
-                        class="w-full bg-themeBg border border-themeBorder rounded p-3 text-themeText focus:border-gold outline-none text-sm appearance-none cursor-pointer">
-                        <option value="" disabled selected>Select Business Industry</option>
-                        <option value="IT/Tech Export">IT / Software Export</option>
-                        <option value="Manufacturing">Manufacturing</option>
-                        <option value="Trading/Retail">Trading / Retail</option>
-                        <option value="Consulting Service">Professional Consulting</option>
-                    </select>
-                    <select id="ai-check-turnover"
-                        class="w-full bg-themeBg border border-themeBorder rounded p-3 text-themeText focus:border-gold outline-none text-sm appearance-none cursor-pointer">
-                        <option value="" disabled selected>Expected Annual Turnover</option>
-                        <option value="Below 20 Lakhs">Below NPR 20 Lakhs</option>
-                        <option value="20 Lakhs to 50 Lakhs">NPR 20 Lakhs - 50 Lakhs</option>
-                        <option value="Above 50 Lakhs">Above NPR 50 Lakhs</option>
-                    </select>
-                    <select id="ai-check-fdi"
-                        class="w-full bg-themeBg border border-themeBorder rounded p-3 text-themeText focus:border-gold outline-none text-sm appearance-none cursor-pointer">
-                        <option value="No FDI">100% Local Investment</option>
-                        <option value="With FDI">Includes Foreign Direct Investment (FDI)</option>
-                    </select>
+                <div id="ai-chat-box" class="chat-container ai-chat-output flex-grow p-4 md:p-7 bg-themeBg" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text" aria-busy="false" tabindex="0">
+                    <article class="chat-msg msg-ai ai-answer">
+                        <div class="ai-markdown-content">
+                            <h3>Welcome to Ugratara Compliance Hub</h3>
+                            <p>Ask a question or select a starter prompt. I can help organize information about Nepal tax and compliance requirements.</p>
+                            <p class="ai-disclaimer">AI-generated guidance is informational, not legal or tax advice. Verify current rules with IRD or a qualified adviser.</p>
+                        </div>
+                    </article>
                 </div>
-                <button id="btn-generate-checklist"
-                    class="btn-solid-gold w-full py-3 rounded text-sm uppercase tracking-widest font-semibold interactable mb-6">
-                    ✨ Generate Custom Checklist
-                </button>
-                <div id="checklist-output"
-                    class="flex-grow overflow-y-auto bg-themeBg border border-themeBorder rounded p-6 text-sm text-themeMuted prose prose-sm max-w-none">
-                    <div class="flex flex-col items-center justify-center h-full opacity-50">
-                        <i data-lucide="clipboard-list" class="w-12 h-12 text-gold mb-4"></i>
-                        <p class="text-center">Your custom compliance checklist will appear here.</p>
-                    </div>
+
+                <div class="ai-starter-prompts px-4 md:px-7 pt-3" role="group" aria-label="Starter prompts">
+                    <button type="button" data-ai-prompt="Summarize Nepal's FY 2083/84 individual income-tax slabs and explain the eligible 1% Social Security Tax waiver." class="ai-prompt-chip">FY 2083/84 tax slabs</button>
+                    <button type="button" data-ai-prompt="When is monthly salary TDS due in Nepal, and what payroll records should an employer reconcile?" class="ai-prompt-chip">Salary TDS deadline</button>
+                    <button type="button" data-ai-prompt="Give me a VAT registration readiness checklist for a Nepal services business. Flag which thresholds I should verify with IRD." class="ai-prompt-chip">VAT readiness</button>
                 </div>
-            </div>
-        </div>
-        <div class="reveal mt-12" id="dynamic-service-content">
+
+                <form id="ai-chat-form" class="ai-composer p-4 md:px-7 md:pb-6 bg-themeSurface">
+                    <label class="sr-only" for="ai-chat-input">Your tax or compliance question</label>
+                    <textarea id="ai-chat-input" rows="2" maxlength="4000" class="ai-prompt-input flex-grow bg-themeBg border border-themeBorder rounded-lg p-3 md:p-4 text-themeText focus:outline-none focus:border-gold text-sm" placeholder="Ask a Nepal tax or compliance question…" aria-describedby="ai-input-help"></textarea>
+                    <button id="btn-send-chat" type="submit" class="btn-solid-gold rounded-lg text-sm uppercase tracking-widest font-semibold interactable" aria-label="Send question">Ask</button>
+                    <p id="ai-input-help" class="ai-input-help text-xs text-themeMuted">Enter to send · Shift+Enter for a new line</p>
+                </form>
+            </section>
+
+            <aside class="ai-checklist-card bg-themeSurface border border-themeBorder rounded-xl shadow-2xl p-5 md:p-7 flex flex-col reveal" aria-labelledby="checklist-title">
+                <div class="mb-6">
+                    <span class="text-gold uppercase tracking-[0.18em] text-[10px] font-semibold">Practical tool</span>
+                    <h2 id="checklist-title" class="font-serif text-2xl font-semibold mt-2 mb-2 text-themeText">Compliance checklist</h2>
+                    <p class="text-sm leading-relaxed text-themeMuted">Get a structured starting checklist. Requirements can vary by activity and current regulator guidance.</p>
+                </div>
+
+                <div class="space-y-4 mb-5">
+                    <label class="block text-xs uppercase tracking-wider text-themeMuted" for="ai-check-type">Business industry
+                        <select id="ai-check-type" class="mt-2 w-full bg-themeBg border border-themeBorder rounded-lg p-3 text-themeText focus:border-gold outline-none text-sm">
+                            <option value="" selected>Select an industry</option>
+                            <option value="IT / software export">IT / software export</option>
+                            <option value="manufacturing">Manufacturing</option>
+                            <option value="trading / retail">Trading / retail</option>
+                            <option value="professional consulting">Professional consulting</option>
+                        </select>
+                    </label>
+                    <label class="block text-xs uppercase tracking-wider text-themeMuted" for="ai-check-turnover">Expected annual turnover
+                        <select id="ai-check-turnover" class="mt-2 w-full bg-themeBg border border-themeBorder rounded-lg p-3 text-themeText focus:border-gold outline-none text-sm">
+                            <option value="" selected>Select a turnover band</option>
+                            <option value="below NPR 20 lakh">Below NPR 20 lakh</option>
+                            <option value="NPR 20 lakh to NPR 50 lakh">NPR 20 lakh–50 lakh</option>
+                            <option value="above NPR 50 lakh">Above NPR 50 lakh</option>
+                        </select>
+                    </label>
+                    <label class="block text-xs uppercase tracking-wider text-themeMuted" for="ai-check-fdi">Investment structure
+                        <select id="ai-check-fdi" class="mt-2 w-full bg-themeBg border border-themeBorder rounded-lg p-3 text-themeText focus:border-gold outline-none text-sm">
+                            <option value="fully local investment">Fully local investment</option>
+                            <option value="with foreign direct investment">Includes foreign direct investment</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button id="btn-generate-checklist" type="button" class="btn-solid-gold w-full py-3 rounded-lg text-xs uppercase tracking-widest font-semibold interactable mb-5">Generate custom checklist</button>
+                <div id="checklist-output" class="ai-checklist-output flex-grow overflow-y-auto bg-themeBg border border-themeBorder rounded-lg p-4 md:p-5 text-sm" aria-live="polite" aria-busy="false">
+                    <p class="text-themeMuted leading-relaxed">Your checklist will appear here. For decisions or filing, confirm requirements with IRD, OCR, or a qualified adviser.</p>
+                </div>
+            </aside>
         </div>
 
-        <div class="mt-16 mb-10 pt-10 border-t border-themeBorder reveal text-center">
-            <h4 class="font-serif text-2xl text-themeText mb-4">Get professional assistance and consultation.</h4>
-            <button onclick="navigateTo('contact')"
-                class="btn-solid-gold px-8 py-4 rounded text-xs uppercase tracking-widest font-semibold interactable">Consult
-                Our Experts</button>
+        <div class="reveal mt-10 text-center">
+            <p class="text-xs text-themeMuted mb-4">AI-generated responses may be incomplete or out of date. Verify statutory rules before acting.</p>
+            <button onclick="navigateTo('contact')" class="text-gold text-xs uppercase tracking-widest font-semibold hover:text-themeText transition-colors interactable">Consult Ugratara Advisors</button>
         </div>
     </div>
 </section>

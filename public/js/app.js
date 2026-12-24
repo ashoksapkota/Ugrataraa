@@ -1,5 +1,6 @@
 import { db } from './db.js';
-import { calculateIncomeTax } from './tax-calculator.mjs';
+import { setupAIFeatures } from './ai.js';
+import { calculateAllowableDeductions, calculateIncomeTax } from './tax-calculator.mjs';
 
 let observer;
 let countObserver;
@@ -14,32 +15,152 @@ if (!reducedMotion.matches) document.documentElement.classList.add('motion-ready
 const faqData = [
     { q: "What are Nepal's individual income tax slabs for FY 2083/84?", a: "The unified schedule is: first NPR 1,000,000 at 1% Social Security Tax; next NPR 500,000 at 10%; next NPR 1,000,000 at 20%; next NPR 1,500,000 at 27%; and taxable income above NPR 4,000,000 at 29%. The 1% levy is waived for eligible SSF contributors, sole proprietors, and pensioners. Verify eligibility and rates with IRD before filing." },
     { q: "Does FY 2083/84 still have separate single and married income-tax slabs?", a: "The FY 2083/84 schedule is unified. The FY 2082/83 comparison retains its prior marital-status bands, including different lower thresholds; use the unified schedule for FY 2083/84." },
-    { q: "What deductions and rebates are available for FY 2083/84?", a: "Subject to statutory conditions: eligible retirement-fund contributions up to the lower of actual contribution, NPR 500,000, or one-third of assessable income; life insurance up to NPR 40,000; health insurance up to NPR 20,000; private house insurance up to NPR 10,000; prescribed remote-area allowance; and a 10% tax rebate for a resident woman whose sole income is employment." },
-    { q: "What is the standard corporate income tax rate in Nepal for FY 2083/84?", a: "The standard business rate is 25%. Certain sectors, including banks and financial institutions, insurance, telecom/internet, specified financial transactions, tobacco, and alcohol businesses, may be taxed at 30%; qualifying concessions can also apply." },
+    { q: "What deductions and rebates are available for FY 2083/84?", a: "Subject to statutory conditions: eligible retirement-fund contributions up to the lowest of actual contributions, NPR 500,000, or one-third of assessable income; education fees equal to 25% of annual tuition up to NPR 25,000; life insurance up to NPR 40,000; health insurance up to NPR 20,000; private house insurance up to NPR 10,000; prescribed remote-area allowance; and a 10% rebate for a qualifying resident woman whose sole income is employment." },
+    { q: "What are the corporate tax rates in Nepal for FY 2083/84?", a: "The standard corporate rate is 25%. The supplied FY 2083/84 reference lists 30% for banks, financial institutions, insurance, and telecom businesses, and 20% for qualifying special industries. Rates, conditions, and concessions depend on the activity; verify the enacted schedule and eligibility with IRD." },
     { q: "Can a startup in Nepal get an income-tax exemption?", a: "A startup prescribed by IRD, based on innovative knowledge, skills, technology, or methods and with annual turnover up to NPR 100 million, may qualify for a 100% income-tax exemption for the first five years from commencement of transactions. Annual filing and other conditions still apply." },
     { q: "When must monthly salary TDS be deposited?", a: "For FY 2083/84, monthly salary TDS is due to IRD within 25 days after the end of the Nepali month. Confirm the current filing and payment procedure with IRD." },
     { q: "What is the female tax credit in Nepal?", a: "A 10% rebate on computed income tax is available to a resident woman whose sole income source is employment, subject to statutory conditions." },
-    { q: "What is the VAT rate in Nepal?", a: "The standard VAT rate is 13%. Essential goods and services (e.g., basic food, healthcare, education) are exempt. The registration threshold is NPR 5 million annual turnover." },
-    { q: "When is the VAT return filing deadline in Nepal?", a: "VAT returns are due monthly (by 25th of the following month) for most businesses, or quarterly for businesses meeting certain criteria." },
+    { q: "What is the VAT rate and registration threshold in Nepal?", a: "The standard VAT rate is 13%. Registration thresholds and exemptions depend on the goods/services category and taxpayer activity; check the current IRD threshold and exceptions before registering or filing." },
+    { q: "When is the VAT return filing deadline in Nepal?", a: "VAT filing frequency and due dates depend on the taxpayer's assigned period and current IRD procedure. Check the latest portal notice and retain submission and payment confirmation." },
     { q: "What are the income tax filing deadlines in Nepal?", a: "Return deadlines and late-filing consequences depend on taxpayer category and current IRD rules. Check the latest official IRD notices or consult a tax professional." },
-    { q: "What is the TDS rate on dividends in Nepal?", a: "TDS on dividends is 5% for residents. For non-resident dividends, higher rates apply as specified by the Income Tax Act." },
-    { q: "What is the TDS rate on contracts in Nepal?", a: "TDS on contract payments is 1.5% for resident contractors issuing VAT invoices." },
-    { q: "What is presumptive tax for small businesses in Nepal?", a: "Small businesses with annual turnover below NPR 3 million may pay a flat presumptive tax ranging from NPR 2,500 to NPR 7,500 depending on location." },
+    { q: "What is the TDS rate on dividends in Nepal?", a: "Dividend withholding depends on the payee's residence, payment facts, and current law. Verify the applicable rate and reporting procedure with IRD before making the payment." },
+    { q: "What is the TDS rate on contracts in Nepal?", a: "Contract-payment withholding depends on the service, payee status, VAT documentation, and current schedule. Confirm the applicable rate with IRD rather than relying on a generic percentage." },
+    { q: "How is presumptive tax calculated for small businesses in Nepal?", a: "Eligibility, turnover categories, location bands, and payable amounts are set by current law and can change. Check the current IRD schedule for the taxpayer's category before using a presumptive method." },
     { q: "What tax concessions may apply to IT businesses in Nepal?", a: "Certain qualifying foreign-currency income from business-process outsourcing, software programming, and cloud-computing services may receive a 50% exemption on the applicable rate through FY 2084/85. This is not a blanket IT-company exemption; verify activity and eligibility with IRD." },
     { q: "What is the excise duty on alcohol and liquor in Nepal?", a: "Excise rates depend on the product classification and current excise schedule. Verify the applicable rate with IRD before pricing or filing." },
     { q: "Are electric vehicles (EVs) exempt from excise duty in Nepal?", a: "EV excise and customs treatment varies by vehicle classification and current Finance Act schedules. Check the current IRD or Customs guidance rather than assuming a blanket exemption." },
-    { q: "How do I file my income tax return online in Nepal?", a: "File through the IRD's e-filing portal at ird.gov.np. You need to register, obtain your PAN, and upload your financial details." },
-    { q: "What is PAN and is it mandatory in Nepal?", a: "PAN (Permanent Account Number) is mandatory for all individuals and businesses with taxable income." },
+    { q: "How do I file my income tax return online in Nepal?", a: "Use the IRD taxpayer portal and the return form for your taxpayer category. Confirm the current FY 2083/84 deadline, required schedules, PAN details, and supporting documents before submitting." },
+    { q: "What is PAN and who needs one in Nepal?", a: "A PAN identifies taxpayers for tax and business transactions. Registration obligations depend on the person, entity, and transaction; check the current IRD rules for the specific situation." },
     { q: "What is the tax treatment of service exports from Nepal?", a: "Tax treatment depends on the type of service, source of income, foreign-currency receipts, and eligibility for statutory concessions. Confirm the applicable rule with IRD before applying a reduced rate." },
     { q: "What penalties apply for late tax filing in Nepal?", a: "Late-filing penalties and interest depend on the applicable law and taxpayer circumstances. Verify the current amount and process with IRD." },
-    { q: "What is the VAT registration threshold in Nepal?", a: "Businesses whose transactions in the preceding 12 months exceed NPR 5,000,000 for goods or NPR 2,000,000 for services may need to register; confirm the applicable category and exceptions with IRD." },
-    { q: "What taxes apply to banks and financial institutions in Nepal?", a: "Banks and financial institutions pay a higher corporate tax rate of 30%." },
-    { q: "What is the TDS on rent and royalties in Nepal?", a: "TDS on commercial rent is 10% for resident landlords. Royalties paid to residents attract 15% TDS." },
+    { q: "What is the VAT registration threshold in Nepal?", a: "General references are NPR 5,000,000 for goods and NPR 2,000,000 for services over the preceding 12 months. Mixed supplies, prescribed businesses, and exceptions can differ; verify the current FY 2083/84 category with IRD." },
+    { q: "What taxes apply to banks and financial institutions in Nepal?", a: "The supplied FY 2083/84 reference lists a 30% corporate rate for banks and financial institutions. Confirm the entity's statutory classification and current rate with IRD." },
+    { q: "What is the TDS on rent and royalties in Nepal?", a: "Withholding on rent and royalties varies by payment classification, payee status, and current tax rules. Check the applicable IRD schedule before withholding or filing." },
     { q: "Can a resident woman claim the 10% tax rebate?", a: "The rebate is subject to the condition that employment is the resident woman's sole income source, and to all applicable statutory requirements." },
-    { q: "What documents are required for tax filing in Nepal?", a: "Typically required: PAN card, audited financial statements, bank statements, TDS certificates, and VAT returns." },
-    { q: "What is the dividend tax for resident shareholders in Nepal?", a: "Dividends paid to resident shareholders are subject to a final withholding tax of 5%." },
+    { q: "What documents are required for tax filing in Nepal?", a: "Requirements depend on taxpayer category and return type. Common records include PAN and registration details, income and expense support, bank records, TDS evidence, and financial statements where required; confirm the current IRD checklist." },
+    { q: "What is the dividend tax for resident shareholders in Nepal?", a: "Dividend withholding depends on payee status, payment facts, and current law. Verify the applicable rate and reporting procedure with IRD before making the payment." },
     { q: "Where can I find the latest official tax rules and circulars in Nepal?", a: "All official tax rules and circulars are published on the Inland Revenue Department's official website: ird.gov.np." }
 ];
+
+const serviceFaqs = [
+    { q: "What does corporate tax advisory in Nepal cover?", a: "Ugratara helps businesses review tax positions, records, eligible deductions, filing requirements, and current IRD guidance. The appropriate scope depends on the entity, activity, and documents available." },
+    { q: "When is monthly salary TDS due in Nepal?", a: "For FY 2083/84, monthly salary TDS is due to IRD within 25 days after the end of the Nepali month. Confirm the current filing procedure with IRD." },
+    { q: "What are the corporate income-tax rates for FY 2083/84?", a: "The supplied FY 2083/84 reference lists 25% as the standard rate, 30% for banks, financial institutions, insurance, and telecom businesses, and 20% for qualifying special industries. Confirm statutory classification and eligibility with IRD." },
+    { q: "Can Ugratara help with company audit and OCR compliance?", a: "Ugratara provides audit and corporate-compliance advisory. Required filings and timelines depend on the entity and current OCR rules; confirm the applicable checklist for your company." },
+    { q: "Does Ugratara support digital accounting and reporting?", a: "Yes. The firm's advisory services include accounting workflows and financial reporting support, with recommendations tailored to the client's systems and compliance needs." },
+    { q: "How do I request a consultation?", a: "Use the Contact page to describe your entity, service need, and preferred contact details. Ugratara can then review the request and advise on next steps." }
+];
+
+const taxPageFaqs = [
+    faqData[0],
+    faqData[2],
+    { q: "What education-fee deduction can apply in FY 2083/84?", a: "The supplied FY 2083/84 reference lists a deduction equal to 25% of annual tuition fees, capped at NPR 25,000, subject to statutory eligibility and supporting records." },
+    serviceFaqs[2],
+    faqData[4],
+    faqData[5],
+    faqData[6],
+    faqData[7]
+];
+
+const taxGuideMetadata = {
+    'income-tax-guide': {
+        title: 'Income Tax Guide for Nepal (FY 2083/84)',
+        brief: 'A practical FY 2083/84 guide to individual tax slabs, corporate rates, deductions, and filing considerations.',
+        summary: 'FY 2083/84 personal income tax is progressive: 1% on the first NPR 10,00,000 (waived for eligible contributors), then 10%, 20%, 27%, and 29%. Eligible deductions include retirement contributions, education, and insurance; business rates differ by sector. Confirm eligibility and enacted provisions with IRD before filing.',
+        rows: [
+            ['First NPR 10,00,000', '1% Social Security Tax; eligible waiver may apply'],
+            ['Next NPR 5,00,000', '10%'],
+            ['Next NPR 10,00,000', '20%'],
+            ['Next NPR 15,00,000', '27%'],
+            ['Above NPR 40,00,000', '29%']
+        ],
+        content: `<h2>Unified individual income-tax schedule</h2><p>FY 2083/84 uses a unified progressive schedule. The first NPR 10,00,000 is subject to 1% Social Security Tax; an eligible SSF contributor may qualify for the waiver. The next bands are taxed at 10%, 20%, and 27%, with a 29% marginal rate above NPR 40,00,000.</p><h2>Corporate rates</h2><p>The standard corporate rate is 25%. The supplied FY 2083/84 reference lists 30% for banks, financial institutions, insurance, and telecom businesses, and 20% for qualifying special industries. Other categories may have different treatment; confirm the correct classification with IRD.</p><h2>Selected deductions and rebate</h2><ul><li>Approved retirement funds (SSF, EPF, CIT): lower of actual eligible contributions, NPR 5,00,000, or one-third of assessable income.</li><li>Children's education fee: 25% of annual tuition, capped at NPR 25,000.</li><li>Life insurance: up to NPR 40,000; health insurance: NPR 20,000; private house insurance: NPR 10,000 per year.</li><li>Prescribed remote-area allowance ranges from NPR 10,000 to NPR 50,000 by category.</li><li>A qualifying resident woman whose sole income is employment may claim a 10% rebate on computed tax.</li></ul><h2>Salary TDS and startup relief</h2><p>Monthly salary TDS is due within 25 days after Nepali month-end. An eligible startup with turnover up to NPR 10 crore may qualify for a five-year 100% income-tax exemption; annual filing and other statutory conditions continue to apply.</p><p><em>General information only. The cited tax rates rely on a secondary professional reference; verify enacted provisions and eligibility with IRD before filing.</em></p>`
+    },
+    'vat-reg-process': {
+        title: 'VAT Registration Process in Nepal (FY 2083/84)',
+        brief: 'A current-year overview of Nepal VAT registration, invoicing, and return readiness; confirm thresholds with IRD.',
+        summary: 'Nepal VAT is generally charged at 13%, while registration thresholds depend on taxable turnover, business category, and activity. Confirm the current threshold and assigned filing period with IRD before trading. Maintain valid invoices, reconcile input credits, submit returns on time, and retain payment and filing confirmations for the relevant fiscal year.',
+        rows: [
+            ['Standard VAT rate', '13%'],
+            ['Goods threshold', 'NPR 50,00,000 over the preceding 12 months; verify category'],
+            ['Services threshold', 'NPR 20,00,000 over the preceding 12 months; verify category'],
+            ['Mixed supplies', 'Confirm the applicable threshold and exceptions with IRD'],
+            ['Return deadline', 'Use the filing period assigned by IRD; monthly TDS is a separate obligation']
+        ],
+        content: `<h2>VAT framework</h2><p>The standard VAT rate is 13%. Registration requirements depend on the nature of supplies, taxable turnover, and any prescribed exception. The thresholds below are general references from the existing guide; verify the current FY 2083/84 category and threshold with IRD before relying on them.</p><h2>Registration threshold references</h2><ul><li>Goods: NPR 50,00,000 over the preceding 12 months.</li><li>Services: NPR 20,00,000 over the preceding 12 months.</li><li>Mixed supplies and prescribed business categories may follow different tests or exceptions.</li></ul><h2>Registration and ongoing records</h2><p>Use the IRD portal and follow the current document checklist for the taxpayer and business category. After registration, issue compliant VAT invoices, preserve purchase and sales records, reconcile input tax credits, and file returns on the period assigned by IRD, including nil returns where required.</p><p><em>Registration thresholds, document requirements, filing periods, and exceptions can change. Confirm the current procedure with IRD before acting.</em></p>`
+    },
+    'annual-tax-returns': {
+        title: 'How to File Annual Tax Returns in Nepal (FY 2083/84)',
+        brief: 'Prepare a FY 2083/84 return using the form, deadline, and records required for your taxpayer category.',
+        summary: 'An annual Nepal income-tax return must use the form and deadline applicable to the taxpayer category for FY 2083/84. Reconcile income, deductions, tax credits, and TDS; prepare financial statements where required; then submit through the IRD portal and retain proof. Confirm current deadlines and filing obligations directly with IRD.',
+        rows: [
+            ['Tax year', 'FY 2083/84 (2026/27)'],
+            ['Return form', 'Use the current form for the taxpayer category'],
+            ['Supporting records', 'Income, expenses, TDS, deductions, and statements where required'],
+            ['Submission', 'IRD taxpayer portal; confirm the applicable due date'],
+            ['After filing', 'Pay any balance and retain submission/payment confirmation']
+        ],
+        content: `<h2>Confirm the right return and deadline</h2><p>For FY 2083/84, return forms, turnover criteria, filing deadlines, and supporting-document requirements vary by taxpayer type. Check the latest IRD portal instructions rather than relying on an old threshold or generic deadline.</p><h2>Prepare your records</h2><ul><li>Keep PAN and registration information current.</li><li>Reconcile income, allowable expenses, advance tax, and TDS credits.</li><li>Prepare financial statements and audit documents where required for your entity.</li><li>Retain invoices, bank records, payroll declarations, and deduction evidence.</li></ul><h2>Submit and retain proof</h2><p>Use the IRD taxpayer portal and the return form applicable to your category. Review entries, submit by the applicable deadline, pay any balance due, and retain the submission and payment confirmations.</p><p><em>Confirm current FY 2083/84 requirements with IRD or a qualified tax professional before filing.</em></p>`
+    },
+    'tds-nepal': {
+        title: 'Salary TDS and Monthly Compliance in Nepal (FY 2083/84)',
+        brief: 'Calculate salary withholding against the unified FY 2083/84 schedule and observe monthly deposit requirements.',
+        summary: 'For FY 2083/84, salary withholding should reflect projected annual taxable income, eligible deductions, and applicable credits. Deposit monthly salary TDS with IRD within 25 days after Nepali month-end. Reconcile payroll declarations, withholding, deposits, and returns, and verify other payment-specific TDS rates before applying them.',
+        rows: [
+            ['Salary TDS deposit', 'Within 25 days after the end of the Nepali month'],
+            ['Payroll basis', 'Projected annual taxable income and eligible deductions/credits'],
+            ['Reconciliation', 'Match payroll, deposits, certificates, and electronic filings'],
+            ['Other payment TDS', 'Verify the rate by payment type and payee status with IRD']
+        ],
+        content: `<h2>Salary withholding</h2><p>Salary TDS should reflect an employee's projected annual taxable income, eligible deductions, and applicable credits. For FY 2083/84, the unified individual schedule has a 1% Social Security Tax on the first NPR 10,00,000, followed by 10%, 20%, 27%, and 29% marginal bands. Eligible taxpayers may qualify for the 1% levy waiver.</p><h2>Deposit deadline</h2><p>Monthly salary TDS must be deposited with IRD within 25 days after the end of the Nepali month. Reconcile payroll records, deposits, and required electronic TDS filings, and check current IRD instructions for submission procedures.</p><h2>Other withholding</h2><p>Rates for rent, contracts, dividends, royalties, and other payments depend on payment type, payee status, and applicable law. Confirm each rate with current IRD guidance rather than applying a single rate across payment categories.</p><p><em>General information only; confirm filing obligations and eligibility with IRD before submission.</em></p>`
+    },
+    'tax-penalties': {
+        title: 'Tax Filing and Penalty Readiness in Nepal (FY 2083/84)',
+        brief: 'Keep FY 2083/84 filings on schedule using the applicable IRD calendar, reconciled records, and retained proof.',
+        summary: 'Tax deadlines and penalties in Nepal vary by tax type, taxpayer category, and current law. For FY 2083/84, deposit monthly salary TDS within 25 days after Nepali month-end, and verify other return and payment dates with IRD. Keep a compliance calendar, reconcile records, and retain filing and payment evidence.',
+        rows: [
+            ['Monthly salary TDS', 'Deposit within 25 days after Nepali month-end'],
+            ['Other returns/payments', 'Follow the current IRD calendar for the tax and taxpayer type'],
+            ['Penalty exposure', 'Depends on the applicable law and circumstances; verify with IRD'],
+            ['Evidence', 'Retain returns, payment receipts, reconciliations, and notices']
+        ],
+        content: `<h2>Keep a current compliance calendar</h2><p>Deadlines and penalties differ by tax type, taxpayer category, and applicable Finance Act. Use the current IRD calendar for VAT, TDS, advance tax, and annual returns instead of relying on an old generic penalty figure.</p><h2>Reduce avoidable filing risk</h2><ul><li>Reconcile accounting records, invoices, payroll, and tax credits regularly.</li><li>Track statutory due dates and retain payment and submission confirmations.</li><li>Review eligibility and supporting records before claiming deductions or concessions.</li><li>Correct errors promptly through the procedure prescribed by IRD.</li></ul><p>For FY 2083/84, monthly salary TDS is due within 25 days after the end of the Nepali month. Verify all other due dates and consequences with IRD or a qualified adviser.</p>`
+    },
+    'sme-tax-planning': {
+        title: 'Tax Planning Strategies for SMEs in Nepal (FY 2083/84)',
+        brief: 'Plan for FY 2083/84 using current sector rates, documented deductions, and verified concession eligibility.',
+        summary: 'SME tax planning for FY 2083/84 starts with verified income, activity, records, and eligibility for deductions or concessions. The standard corporate reference rate is 25%; specified sectors and special industries may differ. Project salary TDS, document claims, and confirm any startup or sector benefit with IRD before relying on it.',
+        rows: [
+            ['Standard corporate rate', '25%'],
+            ['Specified sectors', '30% for banks/FIs, insurance, and telecom in the supplied reference'],
+            ['Qualifying special industries', '20% in the supplied reference; verify statutory qualification'],
+            ['Startup relief', 'Eligible startups may qualify for five years; conditions and filing still apply'],
+            ['Salary TDS', 'Within 25 days after Nepali month-end']
+        ],
+        content: `<h2>Plan from verified facts</h2><p>Tax planning should begin with the entity's actual activities, records, taxable income, and eligibility under the Income Tax Act and Finance Act 2083. The supplied FY 2083/84 reference lists a 25% standard corporate rate, 30% for specified financial, insurance, and telecom sectors, and 20% for qualifying special industries.</p><h2>Review available provisions</h2><ul><li>Reconcile legitimate business expenses and depreciation with supporting records.</li><li>Evaluate eligible employee retirement contributions and applicable tax treatment.</li><li>Check whether a prescribed startup or sector concession applies and retain evidence of every condition.</li><li>Project monthly salary TDS and deposit it within 25 days after the Nepali month ends.</li></ul><p>Do not assume a concession or deduction applies based only on turnover or industry label. Confirm current IRD rules before filing.</p>`
+    },
+    'tax-law-changes': {
+        title: 'Nepal Tax Changes for FY 2083/84',
+        brief: 'A FY 2083/84 summary of individual slabs, deductions, corporate rates, startup relief, and salary TDS.',
+        summary: 'The supplied FY 2083/84 summary uses unified personal slabs, revised deduction limits, and sector-specific corporate rates. It also notes a possible five-year startup exemption for qualifying businesses and a 25-day monthly salary-TDS deadline. These provisions have conditions; verify the enacted Finance Act and eligibility with IRD before filing.',
+        rows: [
+            ['Personal tax', '1%, 10%, 20%, 27%, and 29% progressive bands'],
+            ['Standard corporate rate', '25%'],
+            ['Specified sectors / special industries', '30% / 20%, subject to category and eligibility'],
+            ['Selected deductions', 'Retirement, tuition, life/health/house insurance limits apply'],
+            ['Monthly salary TDS', 'Within 25 days after Nepali month-end']
+        ],
+        content: `<h2>Personal income tax</h2><p>The cited FY 2083/84 schedule unifies individual slabs: first NPR 10,00,000 at 1% Social Security Tax, then 10%, 20%, 27%, and 29% marginal bands. Eligible taxpayers may qualify for the 1% levy waiver.</p><h2>Deductions and rebate</h2><p>Reported limits include eligible retirement-fund contributions up to the lower of actual contributions, NPR 5,00,000, or one-third of assessable income; education fees at 25% of annual tuition up to NPR 25,000; life insurance up to NPR 40,000; health insurance up to NPR 20,000; house insurance up to NPR 10,000; and prescribed remote-area allowances. A qualifying resident woman may claim a 10% rebate on computed tax.</p><h2>Business provisions</h2><p>The supplied reference lists 25% standard corporate tax, 30% for banks/FIs, insurance, and telecom businesses, and 20% for qualifying special industries. An eligible startup with turnover up to NPR 10 crore may qualify for a five-year 100% income-tax exemption. Monthly salary TDS is due within 25 days after Nepali month-end; annual filing obligations continue.</p><p><em>Tax summary based on the supplied PKF T.R. Upadhya &amp; Co. FY 2026/27 secondary publication. Verify enacted provisions and eligibility with IRD before filing.</em></p>`
+    }
+};
+
+for (const article of db.articles) {
+    const guide = taxGuideMetadata[article.id];
+    if (!guide) continue;
+    article.title = guide.title || article.title;
+    article.brief = guide.brief || article.brief;
+    article.content = guide.content || article.content;
+}
 
 // ==========================================
 // 1. SMART NAVIGATION ROUTER
@@ -114,13 +235,18 @@ window.navigateTo = async function (route, pushState = true) {
         document.title = titles[baseRoute] || 'Ugratara Advisors';
         const robotsMeta = document.querySelector('meta[name="robots"]');
         if (robotsMeta) robotsMeta.content = route === 'hari-sapkota' ? 'noindex, nofollow' : 'index, follow';
+        const canonicalUrl = new URL(route === 'home' ? '/' : `/${route}`, 'https://www.ugrataraadvisors.com.np').href;
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.href = canonicalUrl;
+        const openGraphUrl = document.querySelector('meta[property="og:url"]');
+        if (openGraphUrl) openGraphUrl.content = canonicalUrl;
 
         // --- AUTOMATICALLY TRIGGER RENDERS BASED ON THE PAGE YOU LOADED ---
         if (baseRoute === 'home') {
             renderHomeGrids();
         }
 
-        if (baseRoute === 'ai-assistant') initAIAssistant();
+        if (baseRoute === 'ai-assistant') setupAIFeatures(appRoot, { copyTextToClipboard, showSiteToast });
         if (baseRoute === 'services') renderFullServices();
         if (baseRoute === 'intelligence') renderFullArticles();
         if (baseRoute === 'faq') initFAQ();
@@ -129,6 +255,12 @@ window.navigateTo = async function (route, pushState = true) {
         if (baseRoute === 'article-detail' && paramId) loadArticleDetail(paramId);
 
         if (baseRoute === 'contact') bindContactForm(appRoot);
+        if (baseRoute === 'services') renderPageFAQs(appRoot, 'services-faq', serviceFaqs);
+        if (baseRoute === 'taxation') {
+            renderPageFAQs(appRoot, 'tax-faq', taxPageFaqs);
+            initFY2083Calculator(appRoot);
+        }
+        installRouteStructuredData(route, baseRoute, paramId, appRoot);
 
         preparePageMotion(appRoot);
         initCountUps(appRoot);
@@ -143,6 +275,105 @@ window.navigateTo = async function (route, pushState = true) {
     }
 };
 
+function renderPageFAQs(root, targetId, items) {
+    const container = root.querySelector(`#${targetId}`);
+    if (!container) return;
+
+    const list = document.createElement('div');
+    list.className = 'space-y-3';
+    for (const item of items) {
+        const detail = document.createElement('details');
+        detail.className = 'schema-faq-item border border-themeBorder bg-themeSurface rounded-lg p-5';
+        detail.dataset.schemaFaq = '';
+
+        const question = document.createElement('summary');
+        question.className = 'cursor-pointer font-semibold text-themeText';
+        question.textContent = item.q;
+
+        const answer = document.createElement('p');
+        answer.className = 'faq-answer text-themeMuted leading-relaxed mt-4 mb-0';
+        answer.textContent = item.a;
+
+        detail.append(question, answer);
+        list.append(detail);
+    }
+    container.replaceChildren(list);
+}
+
+function installRouteStructuredData(route, baseRoute, paramId, root) {
+    document.getElementById('route-structured-data')?.remove();
+    const siteUrl = 'https://www.ugrataraadvisors.com.np';
+    let structuredData;
+
+    if (baseRoute === 'about') {
+        structuredData = {
+            '@context': 'https://schema.org',
+            '@graph': [
+                {
+                    '@type': 'Person',
+                    '@id': `${siteUrl}/about#rojina`,
+                    name: 'CA Rojina Dongol',
+                    jobTitle: 'Chartered Accountant',
+                    image: `${siteUrl}/assets/rojina%20copy.png`,
+                    url: `${siteUrl}/about#leadership`,
+                    worksFor: { '@id': `${siteUrl}/#organization` }
+                },
+                {
+                    '@type': 'Person',
+                    '@id': `${siteUrl}/about#kritika`,
+                    name: 'CA Kritika Paneru',
+                    jobTitle: 'Chartered Accountant',
+                    image: `${siteUrl}/assets/kritika.png`,
+                    url: `${siteUrl}/about#leadership`,
+                    worksFor: { '@id': `${siteUrl}/#organization` }
+                }
+            ]
+        };
+    } else if (baseRoute === 'services' || baseRoute === 'taxation') {
+        const faqs = [...root.querySelectorAll('[data-schema-faq]')].map(entry => ({
+            '@type': 'Question',
+            name: entry.querySelector('summary')?.textContent.trim() || '',
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: entry.querySelector('.faq-answer')?.textContent.trim() || ''
+            }
+        })).filter(item => item.name && item.acceptedAnswer.text);
+
+        if (faqs.length) {
+            structuredData = {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: faqs
+            };
+        }
+    } else if (baseRoute === 'article-detail' && paramId) {
+        const article = db.articles.find(item => item.id === paramId);
+        if (article) {
+            structuredData = {
+                '@context': 'https://schema.org',
+                '@type': 'Article',
+                headline: article.title,
+                description: article.brief,
+                dateModified: '2026-12-24',
+                mainEntityOfPage: `${siteUrl}/${route}`,
+                author: {
+                    '@type': 'Organization',
+                    name: 'Ugratara Advisors Pvt. Ltd.',
+                    url: `${siteUrl}/`
+                },
+                publisher: { '@id': `${siteUrl}/#organization` }
+            };
+        }
+    }
+
+    if (!structuredData) return;
+    const schema = document.createElement('script');
+    schema.id = 'route-structured-data';
+    schema.type = 'application/ld+json';
+    schema.textContent = JSON.stringify(structuredData);
+    document.head.append(schema);
+}
+
 window.addEventListener('popstate', (event) => {
     const route = event.state && event.state.route ? event.state.route : 'home';
     navigateTo(route, false);
@@ -150,6 +381,7 @@ window.addEventListener('popstate', (event) => {
 
 window.navigateToLeadership = async function () {
     await window.navigateTo('about');
+    window.history.replaceState({ route: 'about' }, '', '/about#leadership');
     const leadership = document.getElementById('leadership');
     if (leadership) leadership.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 };
@@ -199,9 +431,22 @@ function loadServiceDetail(id) {
 function loadArticleDetail(id) {
     const a = db.articles.find(x => x.id === id);
     if (!a) return;
+    const guide = taxGuideMetadata[id];
+    const guideIntro = guide ? `
+        <div class="tax-guide-meta">
+            <span class="tax-updated-badge">Updated for FY 2083/84 (Dec 2026)</span>
+            <p class="tax-answer-first">${guide.summary}</p>
+            <div class="ai-table-scroll tax-guide-table-wrap">
+                <table class="tax-guide-table">
+                    <caption>Key FY 2083/84 reference for ${a.title}</caption>
+                    <thead><tr><th scope="col">Topic</th><th scope="col">Current reference</th></tr></thead>
+                    <tbody>${guide.rows.map(([topic, value]) => `<tr><th scope="row">${topic}</th><td>${value}</td></tr>`).join('')}</tbody>
+                </table>
+            </div>
+        </div>` : `<p class="text-lg font-medium text-themeText border-l-2 border-gold pl-4 mb-8">${a.brief}</p>`;
     document.getElementById('dynamic-article-content').innerHTML = `
         <div class="flex justify-between items-center border-b border-themeBorder pb-6 mb-8"><span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold bg-themeBg px-3 py-1 rounded">${a.category}</span><span class="text-themeMuted text-sm font-light">Reading Time: ${a.time}</span></div>
-        <h1>${a.title}</h1><p class="text-lg font-medium text-themeText border-l-2 border-gold pl-4 mb-8">${a.brief}</p>${a.content}
+        <h1>${a.title}</h1>${guideIntro}${a.content}
         <div class="mt-16 bg-navy p-8 rounded border border-gold text-center"><h4 class="text-white font-serif text-2xl mb-4">Need personalized advice?</h4><button onclick="navigateTo('contact')" class="btn-solid-gold px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold interactable">Consult Ugratara Experts</button></div>`;
 }
 
@@ -247,6 +492,61 @@ function initTaxCalculator(root) {
 
     form.addEventListener('input', updateComparison);
     form.addEventListener('change', updateComparison);
+}
+
+function initFY2083Calculator(root) {
+    const form = root.querySelector('#fy-2083-calculator');
+    const incomeInput = form?.querySelector('#assessable-income');
+    const results = form?.querySelector('#fy-2083-results');
+    if (!form || !incomeInput || !results) return;
+
+    const formatNpr = amount => new Intl.NumberFormat('en-NP', { maximumFractionDigits: 0 }).format(amount);
+    const updateEstimate = () => {
+        const rawIncome = incomeInput.value.trim();
+        if (!rawIncome) {
+            results.textContent = 'Enter assessable income to estimate eligible deductions and tax.';
+            return;
+        }
+
+        try {
+            const deductions = calculateAllowableDeductions({
+                assessableIncome: rawIncome,
+                retirementContribution: form.querySelector('#retirement-contribution').value || 0,
+                annualTuition: form.querySelector('#annual-tuition').value || 0,
+                lifeInsurancePremium: form.querySelector('#life-premium').value || 0,
+                healthInsurancePremium: form.querySelector('#health-premium').value || 0,
+                houseInsurancePremium: form.querySelector('#house-premium').value || 0,
+                remoteAreaCategory: form.querySelector('#remote-area-category').value
+            });
+            const tax = calculateIncomeTax({
+                year: '2083/84',
+                taxableIncome: deductions.taxableIncome,
+                socialSecurityExempt: form.querySelector('#current-ssf-exempt').checked,
+                femaleTaxCredit: form.querySelector('#current-female-credit').checked
+            });
+
+            results.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <p class="m-0">Retirement fund <strong class="text-themeText">NPR ${formatNpr(deductions.retirementFund)}</strong></p>
+                    <p class="m-0">Education fee <strong class="text-themeText">NPR ${formatNpr(deductions.educationFee)}</strong></p>
+                    <p class="m-0">Life insurance <strong class="text-themeText">NPR ${formatNpr(deductions.lifeInsurance)}</strong></p>
+                    <p class="m-0">Health insurance <strong class="text-themeText">NPR ${formatNpr(deductions.healthInsurance)}</strong></p>
+                    <p class="m-0">House insurance <strong class="text-themeText">NPR ${formatNpr(deductions.houseInsurance)}</strong></p>
+                    <p class="m-0">Remote area allowance <strong class="text-themeText">NPR ${formatNpr(deductions.remoteAreaAllowance)}</strong></p>
+                </div>
+                <div class="border-t border-themeBorder mt-4 pt-4 space-y-2">
+                    <p class="m-0">Estimated deductions and allowance <strong class="text-themeText">NPR ${formatNpr(deductions.total)}</strong></p>
+                    <p class="m-0">Estimated taxable income <strong class="text-themeText">NPR ${formatNpr(deductions.taxableIncome)}</strong></p>
+                    <p class="m-0">Estimated FY 2083/84 income tax <strong class="text-gold">NPR ${formatNpr(tax.tax)}</strong></p>
+                </div>
+                <p class="text-xs mt-4 mb-0">Indicative estimate only. Deductions, allowances, and credits depend on statutory eligibility and records.</p>`;
+        } catch (error) {
+            results.textContent = error.message;
+        }
+    };
+
+    form.addEventListener('input', updateEstimate);
+    form.addEventListener('change', updateEstimate);
 }
 
 function bindContactForm(root) {
@@ -379,122 +679,87 @@ function initFAQ() {
     renderFAQs(faqData);
 }
 
+const fallbackNewsItems = [
+    { title: "Check Nepal Rastra Bank's latest monetary policy, circulars, and notices", link: 'https://www.nrb.org.np/', source: 'Nepal Rastra Bank' },
+    { title: 'Review current IRD tax circulars, filing dates, and taxpayer notices', link: 'https://ird.gov.np/', source: 'Inland Revenue Department' },
+    { title: 'Find company registration and filing notices from the OCR', link: 'https://ocr.gov.np/', source: 'Office of Company Registrar' },
+    { title: 'Ugratara Advisors: audit, tax, and financial advisory in Nepal', link: 'https://www.ugrataraadvisors.com.np/contact', source: 'Ugratara Advisors' }
+];
 
-// ==========================================
-// AI HUB LOGIC (Chat & Checklist Generator)
-// ==========================================
+function renderNewsTicker(items) {
+    const content = document.getElementById('news-ticker-content');
+    if (!content) return;
 
-function initAIAssistant() {
-    const chatBtn = document.getElementById('btn-send-chat');
-    const chatInput = document.getElementById('ai-chat-input');
-    const genBtn = document.getElementById('btn-generate-checklist');
+    const group = document.createElement('div');
+    group.className = 'ticker-group';
+    for (const item of items) {
+        if (!item || typeof item !== 'object') continue;
+        const headline = document.createElement('span');
+        headline.className = 'ticker-item';
 
-    if (chatBtn) {
-        const newChatBtn = chatBtn.cloneNode(true);
-        chatBtn.parentNode.replaceChild(newChatBtn, chatBtn);
-        newChatBtn.addEventListener('click', handleAIChat);
+        const date = new Date(item.date);
+        if (item.date && Number.isFinite(date.getTime())) {
+            const time = document.createElement('time');
+            time.className = 'ticker-date';
+            time.dateTime = date.toISOString();
+            time.textContent = `[${date.toLocaleDateString('en-NP', { month: 'short', day: 'numeric' })}] `;
+            headline.append(time);
+        }
+
+        let safeUrl;
+        try {
+            if (typeof item.link !== 'string' || !item.link.trim()) throw new Error('Missing news link.');
+            const parsedUrl = new URL(item.link, window.location.origin);
+            if (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') safeUrl = parsedUrl.href;
+        } catch {
+            safeUrl = null;
+        }
+
+        if (safeUrl) {
+            const link = document.createElement('a');
+            link.href = safeUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'ticker-link interactable';
+            link.textContent = item.title || 'Open news update';
+            headline.append(link);
+        } else {
+            headline.append(document.createTextNode(item.title || 'Financial and regulatory update'));
+        }
+
+        if (item.source) {
+            const source = document.createElement('span');
+            source.className = 'ticker-source';
+            source.textContent = ` — ${item.source}`;
+            headline.append(source);
+        }
+        group.append(headline);
     }
 
-    if (chatInput) {
-        const newChatInput = chatInput.cloneNode(true);
-        chatInput.parentNode.replaceChild(newChatInput, chatInput);
-        newChatInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault(); 
-                handleAIChat();
-            }
-        });
-    }
-
-    if (genBtn) {
-        const newGenBtn = genBtn.cloneNode(true);
-        genBtn.parentNode.replaceChild(newGenBtn, genBtn);
-        newGenBtn.addEventListener('click', handleChecklistGenerate);
-    }
+    const duplicate = group.cloneNode(true);
+    duplicate.setAttribute('aria-hidden', 'true');
+    duplicate.querySelectorAll('a').forEach(link => { link.tabIndex = -1; });
+    content.replaceChildren(group, duplicate);
 }
 
-async function handleAIChat() {
-    const inputField = document.getElementById('ai-chat-input');
-    const chatBox = document.getElementById('ai-chat-box');
+async function loadNewsTicker() {
+    const wrap = document.getElementById('news-ticker-wrap');
+    if (!wrap) return;
 
-    if (!inputField || !chatBox || inputField.value.trim() === '') return;
-
-    const userText = inputField.value.trim();
-    inputField.value = '';
-
-    chatBox.innerHTML += `<div class="chat-msg msg-user">${userText}</div>`;
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-    const typingId = 'typing-' + Date.now();
-    chatBox.innerHTML += `<div id="${typingId}" class="chat-msg msg-ai animate-pulse"><span class="text-gold">Ugratara AI is researching...</span></div>`;
-    chatBox.scrollTop = chatBox.scrollHeight;
-
+    renderNewsTicker(fallbackNewsItems);
+    wrap.setAttribute('aria-busy', 'true');
     try {
-        const response = await fetch('/api/gemini', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: userText })
-        });
-
-        const data = await response.json();
-        const typingEl = document.getElementById(typingId);
-        if (typingEl) typingEl.remove();
-
-        if (response.ok && data.success) {
-            chatBox.innerHTML += `<div class="chat-msg msg-ai">${data.text}</div>`;
-        } else {
-            const errorMessage = data.error || 'Server error occurred.';
-            chatBox.innerHTML += `<div class="chat-msg msg-ai text-red-400 border border-red-500/30 bg-red-500/10"><strong class="text-red-500">Notice:</strong> ${errorMessage}</div>`;
+        const response = await fetch('/api/news');
+        if (!response.ok) throw new Error('News feed request failed.');
+        const result = await response.json();
+        if (result.success && Array.isArray(result.data) && result.data.length) {
+            renderNewsTicker(result.data);
         }
-    } catch (error) {
-        const typingEl = document.getElementById(typingId);
-        if (typingEl) typingEl.remove();
-        chatBox.innerHTML += `<div class="chat-msg msg-ai text-red-400 border border-red-500/30 bg-red-500/10">Connection lost. Please check your internet or contact Ugratara.</div>`;
-    }
-
-    chatBox.scrollTop = chatBox.scrollHeight;
-}
-
-async function handleChecklistGenerate() {
-    const type = document.getElementById('ai-check-type').value;
-    const turnover = document.getElementById('ai-check-turnover').value;
-    const fdi = document.getElementById('ai-check-fdi').value;
-    const outputBox = document.getElementById('checklist-output');
-
-    if (!type || !turnover) {
-        outputBox.innerHTML = `<p class="text-red-500 text-center font-semibold mt-4">⚠️ Please select a Business Industry and Turnover bracket to generate the checklist.</p>`;
-        return;
-    }
-
-    const systemPrompt = `Act as a senior Nepalese Corporate Lawyer. Generate a strict, step-by-step corporate, OCR, and tax compliance checklist for a newly registered "${type}" business in Nepal. 
-    Expected annual turnover: "${turnover}". 
-    FDI Status: "${fdi}". 
-    Format the output beautifully in HTML using <h3>, <ul>, <li>, and <strong> tags. Make it look like a highly professional corporate document. Keep it under 350 words. Do not use markdown backticks like \`\`\`html.`;
-
-    outputBox.innerHTML = `
-        <div class="flex flex-col items-center justify-center h-full animate-pulse mt-10">
-            <div class="w-8 h-8 border-4 border-gold border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p class="text-center text-gold font-semibold tracking-widest uppercase text-xs">Analyzing Nepalese Law...</p>
-        </div>
-    `;
-
-    try {
-        const response = await fetch('/api/gemini', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: systemPrompt })
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-            outputBox.innerHTML = `<div class="animate-fadeIn">${data.text}</div>`;
-        } else {
-            const errorMessage = data.error || 'Failed to generate checklist.';
-            outputBox.innerHTML = `<p class="text-red-500 text-center mt-4 p-4 border border-red-500/30 bg-red-500/10 rounded">⚠️ <strong>Notice:</strong> ${errorMessage}</p>`;
-        }
-    } catch (error) {
-        outputBox.innerHTML = `<p class="text-red-500 text-center mt-4">⚠️ Connection lost. Please try again later.</p>`;
+    } catch {
+        renderNewsTicker(fallbackNewsItems);
+    } finally {
+        wrap.setAttribute('aria-busy', 'false');
+        bindCustomCursor();
     }
 }
 
@@ -759,6 +1024,7 @@ async function boot() {
 
         // Initialize Theme AFTER nav is loaded so buttons exist
         initTheme();
+        loadNewsTicker();
 
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', toggleMobileMenu);

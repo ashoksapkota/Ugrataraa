@@ -1,15 +1,57 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
-    <link rel="icon" type="image/png" href="/assets/logo-full.png">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/logo-full.png">
     <title>Ugratara Advisors | Premium Tax Consultant & Accounting Firm in Nepal</title>
     <meta name="description" content="Ugratara Advisors is Nepal's premier corporate advisory firm specializing in tax consultancy, audit, business registration, and FDI advisory services.">
     <meta name="keywords" content="tax consultant Nepal, accounting firm Kathmandu, business registration Nepal, FDI advisory Nepal, Ugratara Advisors">
     <meta name="author" content="Ugratara Advisors">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.ugrataraadvisors.com.np/">
+    <script type="application/ld+json" id="site-organization-schema">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Organization",
+                    "@id": "https://www.ugrataraadvisors.com.np/#organization",
+                    "name": "Ugratara Advisors Pvt. Ltd.",
+                    "url": "https://www.ugrataraadvisors.com.np/",
+                    "email": "info@ugrataraadvisors.com.np",
+                    "logo": "https://www.ugrataraadvisors.com.np/assets/logo-full.png",
+                    "areaServed": {
+                        "@type": "Country",
+                        "name": "Nepal"
+                    },
+                    "contactPoint": {
+                        "@type": "ContactPoint",
+                        "contactType": "advisory enquiries",
+                        "email": "info@ugrataraadvisors.com.np"
+                    }
+                },
+                {
+                    "@type": "AccountingService",
+                    "@id": "https://www.ugrataraadvisors.com.np/#accounting-service",
+                    "name": "Ugratara Advisors Pvt. Ltd.",
+                    "url": "https://www.ugrataraadvisors.com.np/",
+                    "provider": {
+                        "@id": "https://www.ugrataraadvisors.com.np/#organization"
+                    },
+                    "email": "info@ugrataraadvisors.com.np",
+                    "areaServed": "Nepal",
+                    "serviceType": [
+                        "Tax advisory",
+                        "Audit and assurance",
+                        "Accounting",
+                        "Company registration",
+                        "Financial advisory"
+                    ]
+                }
+            ]
+        }
+    </script>
 
     <meta property="og:title" content="Ugratara Advisors | Premium Tax Consultant & Accounting Firm in Nepal">
     <meta property="og:description" content="Nepal's premier corporate advisory firm specializing in tax consultancy, audit, business registration, and FDI advisory services.">
@@ -79,25 +121,10 @@
     <div class="cursor-outline hidden md:block"></div>
 
     <div id="nav-placeholder"></div>
-    <div id="news-ticker-wrap" class="ticker-wrap" role="region" aria-label="Nepal tax and firm updates">
-        <span class="ticker-label">Tax Alerts</span>
+    <div id="news-ticker-wrap" class="ticker-wrap" role="region" aria-label="Financial, regulatory, and firm news">
+        <span class="ticker-label">Market &amp; Regulatory</span>
         <div class="ticker-viewport">
-            <div id="news-ticker-content" class="ticker">
-                <div class="ticker-group">
-                    <span class="ticker-item">FY 2083/84: 1% Social Security Tax on the first NPR 10 lakh; eligible waivers apply</span>
-                    <span class="ticker-item">Individual top marginal rate: 29% above NPR 40 lakh</span>
-                    <span class="ticker-item">Salary TDS: deposit with IRD within 25 days after Nepali month-end</span>
-                    <span class="ticker-item">Eligible startups: 100% income-tax exemption for five years, up to NPR 10 crore turnover</span>
-                    <span class="ticker-item">Ugratara Advisors: consult a tax professional before final filing</span>
-                </div>
-                <div class="ticker-group" aria-hidden="true">
-                    <span class="ticker-item">FY 2083/84: 1% Social Security Tax on the first NPR 10 lakh; eligible waivers apply</span>
-                    <span class="ticker-item">Individual top marginal rate: 29% above NPR 40 lakh</span>
-                    <span class="ticker-item">Salary TDS: deposit with IRD within 25 days after Nepali month-end</span>
-                    <span class="ticker-item">Eligible startups: 100% income-tax exemption for five years, up to NPR 10 crore turnover</span>
-                    <span class="ticker-item">Ugratara Advisors: consult a tax professional before final filing</span>
-                </div>
-            </div>
+            <div id="news-ticker-content" class="ticker" aria-live="off"></div>
         </div>
     </div>
     <div class="ticker-spacer" aria-hidden="true"></div>
