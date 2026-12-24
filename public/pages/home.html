@@ -1,8 +1,3 @@
-<div id="news-ticker-wrap" class="ticker-wrap hidden">
-    <div id="news-ticker-content" class="ticker">
-        </div>
-</div>
-
 <section class="relative min-h-[85vh] flex items-center pb-12 overflow-hidden border-b border-themeBorder">
     <div class="absolute inset-0 z-0 pointer-events-none opacity-20 dark:opacity-10" style="background-image: radial-gradient(var(--gold-current) 1px, transparent 1px); background-size: 40px 40px;"></div>
     <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 w-full mt-10 md:mt-0">
@@ -29,11 +24,11 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-12">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x-0 md:divide-x divide-themeBorder/50">
             <div class="p-4">
-                <h3 class="font-serif text-3xl md:text-4xl font-bold text-gold mb-2">100%</h3>
+                <h3 class="font-serif text-3xl md:text-4xl font-bold text-gold mb-2" data-count-up="100" data-count-suffix="%">100%</h3>
                 <p class="text-themeMuted text-xs uppercase tracking-[0.15em] font-semibold">Regulatory Compliance</p>
             </div>
             <div class="p-4">
-                <h3 class="font-serif text-3xl md:text-4xl font-bold text-gold mb-2">10+</h3>
+                <h3 class="font-serif text-3xl md:text-4xl font-bold text-gold mb-2" data-count-up="10" data-count-suffix="+">10+</h3>
                 <p class="text-themeMuted text-xs uppercase tracking-[0.15em] font-semibold">Years Combined Exp.</p>
             </div>
             <div class="p-4">
@@ -184,23 +179,32 @@
 
 <section class="py-20 md:py-32 bg-themeBg border-b border-themeBorder reveal">
     <div class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        
         <div>
             <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Firm Leadership</span>
             <h2 class="font-serif text-3xl md:text-5xl font-semibold mb-6 text-themeText">Guided by elite financial minds.</h2>
-            <p class="text-themeMuted font-light text-lg mb-8 leading-relaxed">Your financials are not handled by junior staff. Every strategy, audit, and tax filing is overseen directly by our founding Chartered Accountants, ensuring uncompromising precision.</p>
-            <div class="flex flex-col sm:flex-row gap-4">
-                <button onclick="navigateTo('about')" class="px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold border border-gold text-gold hover:bg-gold hover:text-navy transition-colors interactable">
-                    Meet the Partners
-                </button>
-                <button onclick="navigateTo('hari-sapkota')" class="px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold text-themeMuted hover:text-gold transition-colors interactable">
-                    Meet Hari Sapkota
-                </button>
-            </div>
+            <p class="text-themeMuted font-light text-lg mb-8 leading-relaxed">Our Chartered Accountants lead the firm’s financial advisory, with technology supporting secure records, efficient workflows, and clearer reporting for clients.</p>
+            <button onclick="navigateToLeadership()" class="px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold border border-gold text-gold hover:bg-gold hover:text-navy transition-colors interactable">
+                Meet the Partners
+            </button>
         </div>
-
-
-
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl w-full mx-auto">
+            <button type="button" onclick="navigateToLeadership()" aria-label="View CA Rojina Dongol on the About page" class="team-card group block w-full text-center rounded-xl border border-themeBorder bg-themeSurface p-6 hover:border-gold transition-colors interactable">
+                <div class="team-portrait team-portrait--round w-32 h-32 mx-auto mb-5">
+                    <span class="team-portrait__monogram" aria-hidden="true">RD</span>
+                    <img src="/assets/rojina.png" alt="Portrait of CA Rojina Dongol" width="256" height="256" loading="lazy" decoding="async" onerror="this.hidden = true">
+                </div>
+                <span class="font-serif text-xl font-semibold text-themeText block group-hover:text-gold transition-colors">CA Rojina Dongol</span>
+                <span class="text-themeMuted text-sm block mt-1">Chartered Accountant</span>
+            </button>
+            <button type="button" onclick="navigateToLeadership()" aria-label="View CA Kritika Paneru on the About page" class="team-card group block w-full text-center rounded-xl border border-themeBorder bg-themeSurface p-6 hover:border-gold transition-colors interactable">
+                <div class="team-portrait team-portrait--round w-32 h-32 mx-auto mb-5">
+                    <span class="team-portrait__monogram" aria-hidden="true">KP</span>
+                    <img src="/assets/kritika.png" alt="Portrait of CA Kritika Paneru" width="256" height="256" loading="lazy" decoding="async" onerror="this.hidden = true">
+                </div>
+                <span class="font-serif text-xl font-semibold text-themeText block group-hover:text-gold transition-colors">CA Kritika Paneru</span>
+                <span class="text-themeMuted text-sm block mt-1">Chartered Accountant</span>
+            </button>
+        </div>
     </div>
 </section>
 

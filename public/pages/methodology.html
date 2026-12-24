@@ -6,9 +6,17 @@
         </div>
 
         <div class="relative max-w-4xl mx-auto">
+            <div class="process-nav flex flex-wrap justify-center gap-2 mb-16" role="group" aria-label="Select an advisory process step">
+                <button type="button" class="process-step-link is-active" data-process-target="process-step-1" aria-controls="process-step-1" aria-pressed="true">01 Discovery</button>
+                <button type="button" class="process-step-link" data-process-target="process-step-2" aria-controls="process-step-2" aria-pressed="false">02 Risk</button>
+                <button type="button" class="process-step-link" data-process-target="process-step-3" aria-controls="process-step-3" aria-pressed="false">03 Tax Plan</button>
+                <button type="button" class="process-step-link" data-process-target="process-step-4" aria-controls="process-step-4" aria-pressed="false">04 Execution</button>
+                <button type="button" class="process-step-link" data-process-target="process-step-5" aria-controls="process-step-5" aria-pressed="false">05 Reporting</button>
+                <button type="button" class="process-step-link" data-process-target="process-step-6" aria-controls="process-step-6" aria-pressed="false">06 Advisory</button>
+            </div>
             <div class="timeline-line hidden md:block"></div>
 
-            <div class="relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
+            <div id="process-step-1" data-process-step class="process-step relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
                 <div class="md:w-5/12 md:text-right md:pr-12 text-center order-2 md:order-1 mt-6 md:mt-0">
                     <span class="text-gold text-xs uppercase tracking-widest font-semibold mb-2 block">Step 01</span>
                     <h3 class="font-serif text-2xl font-semibold mb-3">Discovery & Financial Assessment</h3>
@@ -18,7 +26,7 @@
                 <div class="md:w-5/12 order-3"></div>
             </div>
 
-            <div class="relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
+            <div id="process-step-2" data-process-step class="process-step relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
                 <div class="md:w-5/12 order-3 md:order-1 hidden md:block"></div>
                 <div class="w-14 h-14 bg-navy border-2 border-gold rounded-full flex items-center justify-center z-10 order-1 md:order-2 shadow-[0_0_20px_rgba(198,168,74,0.3)]"><span class="text-gold font-serif font-bold text-xl">2</span></div>
                 <div class="md:w-5/12 md:pl-12 text-center md:text-left order-2 md:order-3 mt-6 md:mt-0">
@@ -28,7 +36,7 @@
                 </div>
             </div>
 
-            <div class="relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
+            <div id="process-step-3" data-process-step class="process-step relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
                 <div class="md:w-5/12 md:text-right md:pr-12 text-center order-2 md:order-1 mt-6 md:mt-0">
                     <span class="text-gold text-xs uppercase tracking-widest font-semibold mb-2 block">Step 03</span>
                     <h3 class="font-serif text-2xl font-semibold mb-3">Strategic Tax Planning</h3>
@@ -38,7 +46,7 @@
                 <div class="md:w-5/12 order-3"></div>
             </div>
 
-            <div class="relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
+            <div id="process-step-4" data-process-step class="process-step relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
                 <div class="md:w-5/12 order-3 md:order-1 hidden md:block"></div>
                 <div class="w-14 h-14 bg-navy border-2 border-gold rounded-full flex items-center justify-center z-10 order-1 md:order-2 shadow-[0_0_20px_rgba(198,168,74,0.3)]"><span class="text-gold font-serif font-bold text-xl">4</span></div>
                 <div class="md:w-5/12 md:pl-12 text-center md:text-left order-2 md:order-3 mt-6 md:mt-0">
@@ -48,7 +56,7 @@
                 </div>
             </div>
 
-            <div class="relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
+            <div id="process-step-5" data-process-step class="process-step relative flex flex-col md:flex-row items-center justify-between mb-20 reveal">
                 <div class="md:w-5/12 md:text-right md:pr-12 text-center order-2 md:order-1 mt-6 md:mt-0">
                     <span class="text-gold text-xs uppercase tracking-widest font-semibold mb-2 block">Step 05</span>
                     <h3 class="font-serif text-2xl font-semibold mb-3">Reporting & Transparency</h3>
@@ -58,7 +66,7 @@
                 <div class="md:w-5/12 order-3"></div>
             </div>
 
-            <div class="relative flex flex-col md:flex-row items-center justify-between reveal">
+            <div id="process-step-6" data-process-step class="process-step relative flex flex-col md:flex-row items-center justify-between reveal">
                 <div class="md:w-5/12 order-3 md:order-1 hidden md:block"></div>
                 <div class="w-14 h-14 bg-navy border-2 border-gold rounded-full flex items-center justify-center z-10 order-1 md:order-2 shadow-[0_0_20px_rgba(198,168,74,0.3)]"><span class="text-gold font-serif font-bold text-xl">6</span></div>
                 <div class="md:w-5/12 md:pl-12 text-center md:text-left order-2 md:order-3 mt-6 md:mt-0">

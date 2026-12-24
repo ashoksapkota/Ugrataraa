@@ -66,6 +66,8 @@
     </script>
 </head>
 <body class="bg-themeBg text-themeText antialiased font-sans flex flex-col min-h-screen transition-colors duration-500">
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+    <div id="site-toast" class="site-toast" role="status" aria-live="polite" aria-atomic="true"></div>
     
     
 
@@ -77,8 +79,30 @@
     <div class="cursor-outline hidden md:block"></div>
 
     <div id="nav-placeholder"></div>
-    
-    <main id="app-root" class="flex-grow pt-24">
+    <div id="news-ticker-wrap" class="ticker-wrap" role="region" aria-label="Nepal tax and firm updates">
+        <span class="ticker-label">Tax Alerts</span>
+        <div class="ticker-viewport">
+            <div id="news-ticker-content" class="ticker">
+                <div class="ticker-group">
+                    <span class="ticker-item">FY 2083/84: 1% Social Security Tax on the first NPR 10 lakh; eligible waivers apply</span>
+                    <span class="ticker-item">Individual top marginal rate: 29% above NPR 40 lakh</span>
+                    <span class="ticker-item">Salary TDS: deposit with IRD within 25 days after Nepali month-end</span>
+                    <span class="ticker-item">Eligible startups: 100% income-tax exemption for five years, up to NPR 10 crore turnover</span>
+                    <span class="ticker-item">Ugratara Advisors: consult a tax professional before final filing</span>
+                </div>
+                <div class="ticker-group" aria-hidden="true">
+                    <span class="ticker-item">FY 2083/84: 1% Social Security Tax on the first NPR 10 lakh; eligible waivers apply</span>
+                    <span class="ticker-item">Individual top marginal rate: 29% above NPR 40 lakh</span>
+                    <span class="ticker-item">Salary TDS: deposit with IRD within 25 days after Nepali month-end</span>
+                    <span class="ticker-item">Eligible startups: 100% income-tax exemption for five years, up to NPR 10 crore turnover</span>
+                    <span class="ticker-item">Ugratara Advisors: consult a tax professional before final filing</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="ticker-spacer" aria-hidden="true"></div>
+
+    <main id="app-root" class="flex-grow">
         </main>
 
     <div id="footer-placeholder"></div>

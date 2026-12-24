@@ -1,18 +1,63 @@
 <section class="py-20 md:py-32 bg-themeBg">
     <div class="max-w-7xl mx-auto px-6 lg:px-12">
-        <div class="max-w-3xl mx-auto text-center reveal">
-            <div class="w-24 h-24 mx-auto mb-8 rounded-full border border-gold bg-themeSurface flex items-center justify-center">
-                <span class="font-serif text-3xl font-semibold text-gold" aria-hidden="true">HS</span>
+        <nav aria-label="Breadcrumb" class="mb-12 text-xs uppercase tracking-widest text-themeMuted">
+            <ol class="flex items-center justify-center gap-2">
+                <li><button onclick="navigateTo('home')" class="hover:text-gold transition-colors">Back to Home</button></li>
+                <li aria-hidden="true">/</li>
+                <li class="text-gold" aria-current="page">Hari Sapkota</li>
+            </ol>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-24">
+            <div class="lg:col-span-5 reveal">
+                <div class="team-portrait team-portrait--large team-card mx-auto max-w-sm aspect-[4/5]">
+                    <span class="team-portrait__monogram" aria-hidden="true">HS</span>
+                    <img src="/assets/team/hari-sapkota.webp" alt="Portrait of Hari Sapkota" width="640" height="800" fetchpriority="high" onerror="this.hidden = true">
+                </div>
             </div>
-            <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Team Profile</span>
-            <h1 class="font-serif text-4xl md:text-5xl font-semibold mb-4 text-themeText">Hari Sapkota</h1>
-            <p class="text-gold uppercase tracking-[0.15em] text-sm font-semibold mb-8">Principal Investigator</p>
-            <div class="border-t border-themeBorder pt-8">
-                <a href="mailto:hari.sapkota@ugrataraadvisors.com.np" class="inline-flex items-center gap-3 text-themeMuted hover:text-gold transition-colors">
-                    <i data-lucide="mail" class="w-5 h-5 text-gold" aria-hidden="true"></i>
-                    <span>hari.sapkota@ugrataraadvisors.com.np</span>
-                </a>
+            <div class="lg:col-span-7 reveal">
+                <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Technology & Financial Advisory</span>
+                <h1 class="font-serif text-4xl md:text-6xl font-semibold mb-4 text-themeText">Hari Sapkota</h1>
+                <p class="text-gold uppercase tracking-[0.15em] text-sm font-semibold mb-8">Principal Investigator</p>
+                <p class="text-themeMuted font-light text-lg leading-relaxed mb-8">Hari connects information technology with the operational needs of financial advisory. His focus is on accounting automation, reliable reporting workflows, and practical systems that help clients maintain organized records and support compliance.</p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="mailto:hari.sapkota@ugrataraadvisors.com.np" class="btn-solid-gold px-7 py-3 rounded text-xs uppercase tracking-widest font-semibold interactable inline-flex items-center justify-center gap-2">
+                        <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i> Email Hari
+                    </a>
+                    <button type="button" data-copy-email="hari.sapkota@ugrataraadvisors.com.np" class="px-7 py-3 rounded text-xs uppercase tracking-widest font-semibold border border-themeBorder text-themeText hover:border-gold hover:text-gold transition-colors interactable inline-flex items-center justify-center gap-2">
+                        <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i> Copy Email
+                    </button>
+                </div>
             </div>
         </div>
+
+        <section aria-labelledby="hari-expertise-title" class="reveal">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Areas of Focus</span>
+                <h2 id="hari-expertise-title" class="font-serif text-3xl md:text-4xl font-semibold text-themeText">Technology that supports sound financial decisions.</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <article class="expertise-card bg-themeSurface border border-themeBorder rounded-lg p-7">
+                    <i data-lucide="workflow" class="w-7 h-7 text-gold mb-5" aria-hidden="true"></i>
+                    <h3 class="font-serif text-xl font-semibold text-themeText mb-3">Financial Systems & ERP Integration</h3>
+                    <p class="text-themeMuted text-sm leading-relaxed">Modernizing bookkeeping, connecting cloud accounting tools, and streamlining automated reporting workflows.</p>
+                </article>
+                <article class="expertise-card bg-themeSurface border border-themeBorder rounded-lg p-7">
+                    <i data-lucide="file-check-2" class="w-7 h-7 text-gold mb-5" aria-hidden="true"></i>
+                    <h3 class="font-serif text-xl font-semibold text-themeText mb-3">Tax-Tech & Compliance Infrastructure</h3>
+                    <p class="text-themeMuted text-sm leading-relaxed">Supporting digital IRD filing readiness, e-billing and CBMS alignment, and structured audit-data pipelines.</p>
+                </article>
+                <article class="expertise-card bg-themeSurface border border-themeBorder rounded-lg p-7">
+                    <i data-lucide="shield-check" class="w-7 h-7 text-gold mb-5" aria-hidden="true"></i>
+                    <h3 class="font-serif text-xl font-semibold text-themeText mb-3">Data Security & Governance</h3>
+                    <p class="text-themeMuted text-sm leading-relaxed">Strengthening safeguards for confidential financial records through thoughtful access controls and reliable firm infrastructure.</p>
+                </article>
+                <article class="expertise-card bg-themeSurface border border-themeBorder rounded-lg p-7">
+                    <i data-lucide="trending-up" class="w-7 h-7 text-gold mb-5" aria-hidden="true"></i>
+                    <h3 class="font-serif text-xl font-semibold text-themeText mb-3">Digital Transformation for SMEs</h3>
+                    <p class="text-themeMuted text-sm leading-relaxed">Helping businesses move from manual ledgers toward scalable digital finance systems suited to their operations.</p>
+                </article>
+            </div>
+        </section>
     </div>
 </section>
