@@ -76,7 +76,7 @@ window.navigateTo = async function (route, pushState = true) {
         }
 
         // Update SEO Titles
-        const titles = { 'home': 'Ugratara Advisors', 'about': 'About Us | Ugratara', 'services': 'Services | Ugratara', 'faq': 'Knowledge Base | Ugratara', 'contact': 'Contact | Ugratara' };
+        const titles = { 'home': 'Ugratara Advisors', 'about': 'About Us | Ugratara', 'hari-sapkota': 'Hari Sapkota | Ugratara', 'services': 'Services | Ugratara', 'faq': 'Knowledge Base | Ugratara', 'contact': 'Contact | Ugratara' };
         document.title = titles[baseRoute] || 'Ugratara Advisors';
 
         // --- AUTOMATICALLY TRIGGER RENDERS BASED ON THE PAGE YOU LOADED ---
