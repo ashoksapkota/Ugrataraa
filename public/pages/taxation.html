@@ -1,90 +1,137 @@
 <section class="py-20 md:py-32 bg-themeBg">
     <div class="max-w-7xl mx-auto px-6 lg:px-12">
         <div class="text-center max-w-4xl mx-auto mb-16 reveal">
-            <span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4 block">Official Guidelines</span>
+            <span class="inline-flex items-center gap-2 text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4">
+                <span class="rounded-full border border-gold px-3 py-1">Updated for FY 2083/84 (2026/27)</span>
+            </span>
             <h1 class="font-serif text-4xl md:text-6xl font-semibold mb-6 text-themeText">Nepal Taxation Rules.</h1>
-            <p class="text-themeMuted font-light text-lg mb-8">Comprehensive reference for FY 2082/83 (2025-26) corporate and individual tax structures.</p>
-            
+            <p class="text-themeMuted font-light text-lg mb-8">Personal income tax, corporate rates, deductions, and filing highlights for FY 2083/84 (effective Shrawan 1, 2083 / July 17, 2026).</p>
+
             <div class="bg-navy border-l-4 border-gold p-6 rounded text-left shadow-lg">
-                <h4 class="text-gold font-serif text-lg mb-2 flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i> Legal Disclaimer</h4>
-                <p class="text-[#9CA3AF] text-sm leading-relaxed m-0">The information provided is compiled from publicly available sources including IRD.gov.np. Tax laws in Nepal are subject to annual revision through the Finance Act. Ugra Tara Advisors does not accept liability for reliance on this data. Always consult our professionals or visit <a href="https://ird.gov.np" target="_blank" class="text-white hover:text-gold underline">IRD.gov.np</a> for official updates.</p>
+                <h2 class="text-gold font-serif text-lg mb-2 flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i> Compliance disclaimer</h2>
+                <p class="text-[#9CA3AF] text-sm leading-relaxed m-0">Based on Finance Act 2083 (FY 2083/84). Please consult Ugratara Advisors or verify with <a href="https://ird.gov.np" target="_blank" rel="noopener noreferrer" class="text-white hover:text-gold underline">ird.gov.np</a> before final filing.</p>
+                <p class="text-[#9CA3AF] text-xs leading-relaxed mt-3 mb-0">Rates and thresholds are summarized with reference to <a href="https://pkf.trunco.com.np/files/publications/1782646066_1780476159_Tax%20Rates%202026-27.pdf" target="_blank" rel="noopener noreferrer" class="text-white hover:text-gold underline">PKF T.R. Upadhya &amp; Co., Tax Rates for FY 2026/27</a>, a secondary professional publication. Confirm eligibility and enacted provisions against current IRD guidance.</p>
             </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal">
-            <div class="lg:col-span-1">
+            <aside class="lg:col-span-1">
                 <div class="bg-themeSurface border border-themeBorder rounded p-6 sticky top-32">
-                    <h3 class="font-serif text-xl font-semibold mb-4 border-b border-themeBorder pb-4">Tax Categories</h3>
+                    <h2 class="font-serif text-xl font-semibold mb-4 border-b border-themeBorder pb-4">Tax Categories</h2>
                     <ul class="space-y-3 text-sm font-medium text-themeMuted">
                         <li><a href="#corporate" class="hover:text-gold transition-colors block interactable">Corporate Tax Rates</a></li>
                         <li><a href="#individual" class="hover:text-gold transition-colors block interactable">Individual Income Slabs</a></li>
+                        <li><a href="#deductions" class="hover:text-gold transition-colors block interactable">Deductions &amp; Rebates</a></li>
+                        <li><a href="#comparison" class="hover:text-gold transition-colors block interactable">Tax Comparison</a></li>
                         <li><a href="#vat" class="hover:text-gold transition-colors block interactable">Value Added Tax (VAT)</a></li>
                         <li><a href="#tds" class="hover:text-gold transition-colors block interactable">Withholding Tax (TDS)</a></li>
                     </ul>
                     <button onclick="navigateTo('contact')" class="btn-solid-gold w-full py-3 rounded text-xs uppercase tracking-widest font-semibold interactable mt-8">Consult an Expert</button>
                 </div>
-            </div>
+            </aside>
 
             <div class="lg:col-span-2 space-y-16 prose max-w-none">
-                
-                <div id="corporate" class="scroll-mt-32">
+                <section id="corporate" class="scroll-mt-32">
                     <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Corporate Income Tax</h2>
-                    <p>The standard corporate tax rate applies to private limited companies, with specific sector-based concessions outlined in the Finance Act.</p>
+                    <p>The standard rate is 25%. Higher rates or statutory concessions may apply to particular sectors and qualifying activities; confirm the applicable category before filing.</p>
                     <div class="overflow-x-auto mt-6">
                         <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-themeSurface border-b border-gold text-themeText">
-                                    <th class="p-4 font-serif font-semibold">Entity / Sector</th>
-                                    <th class="p-4 font-serif font-semibold">Tax Rate</th>
-                                </tr>
-                            </thead>
+                            <thead><tr class="bg-themeSurface border-b border-gold text-themeText"><th class="p-4 font-serif font-semibold">Entity / Sector</th><th class="p-4 font-serif font-semibold">Reference rate</th></tr></thead>
                             <tbody class="text-themeMuted text-sm">
-                                <tr class="border-b border-themeBorder"><td class="p-4">Standard Private Limited Companies</td><td class="p-4 font-semibold text-themeText">25%</td></tr>
-                                <tr class="border-b border-themeBorder"><td class="p-4">Banks, Financial Institutions & Telecom</td><td class="p-4 font-semibold text-themeText">30%</td></tr>
-                                <tr class="border-b border-themeBorder"><td class="p-4">Cigarette, Liquor & Tobacco Manufacturers</td><td class="p-4 font-semibold text-themeText">40%</td></tr>
-                                <tr class="border-b border-themeBorder"><td class="p-4">Special Economic Zones (SEZ) Industries</td><td class="p-4 text-gold">Tax Holidays Apply</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Standard business</td><td class="p-4 font-semibold text-themeText">25%</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Banks and financial institutions, insurance, telecom/internet, and specified financial or tobacco/alcohol businesses</td><td class="p-4 font-semibold text-themeText">30%</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Qualifying special industries, exports, infrastructure, and other prescribed activities</td><td class="p-4 text-gold">Concessions may apply</td></tr>
+                                <tr><td class="p-4">Special Economic Zones and other qualifying tax-holiday activities</td><td class="p-4 text-gold">Eligibility-specific</td></tr>
                             </tbody>
                         </table>
                     </div>
-                </div>
-
-                <div id="individual" class="scroll-mt-32">
-                    <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Individual Income Tax (FY 2082/83)</h2>
-                    <p>Income tax in Nepal operates on a progressive slab system. A 1% Social Security Tax applies to the base slab for individuals not enrolled in the SSF.</p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
-                        <div class="bg-themeSurface border border-themeBorder rounded p-6">
-                            <h4 class="font-serif text-lg font-semibold text-gold mb-4">Unmarried Individuals</h4>
-                            <ul class="space-y-2 text-sm text-themeMuted m-0 p-0 list-none">
-                                <li class="flex justify-between border-b border-themeBorder pb-2"><span>Up to NPR 500,000</span> <span class="font-semibold text-themeText">1%</span></li>
-                                <li class="flex justify-between border-b border-themeBorder pb-2 pt-2"><span>NPR 500,001 – 700,000</span> <span class="font-semibold text-themeText">10%</span></li>
-                                <li class="flex justify-between border-b border-themeBorder pb-2 pt-2"><span>NPR 700,001 – 1,000,000</span> <span class="font-semibold text-themeText">20%</span></li>
-                                <li class="flex justify-between border-b border-themeBorder pb-2 pt-2"><span>NPR 1,000,001 – 2,000,000</span> <span class="font-semibold text-themeText">30%</span></li>
-                                <li class="flex justify-between pt-2"><span>Above NPR 2,000,000</span> <span class="font-semibold text-themeText">36% - 39%</span></li>
-                            </ul>
-                        </div>
-                        <div class="bg-themeSurface border border-themeBorder rounded p-6">
-                            <h4 class="font-serif text-lg font-semibold text-gold mb-4">Married Couples</h4>
-                            <ul class="space-y-2 text-sm text-themeMuted m-0 p-0 list-none">
-                                <li class="flex justify-between border-b border-themeBorder pb-2"><span>Up to NPR 600,000</span> <span class="font-semibold text-themeText">1%</span></li>
-                                <li class="flex justify-between border-b border-themeBorder pb-2 pt-2"><span>NPR 600,001 – 800,000</span> <span class="font-semibold text-themeText">10%</span></li>
-                                <li class="flex justify-between border-b border-themeBorder pb-2 pt-2"><span>NPR 800,001 – 1,100,000</span> <span class="font-semibold text-themeText">20%</span></li>
-                                <li class="flex justify-between border-b border-themeBorder pb-2 pt-2"><span>NPR 1,100,001 – 2,000,000</span> <span class="font-semibold text-themeText">30%</span></li>
-                                <li class="flex justify-between pt-2"><span>Above NPR 2,000,000</span> <span class="font-semibold text-themeText">36% - 39%</span></li>
-                            </ul>
-                        </div>
+                    <div class="bg-themeSurface border border-themeBorder rounded p-6 mt-6">
+                        <h3 class="font-serif text-xl text-gold mt-0">Startup exemption</h3>
+                        <p class="mb-0">A startup business prescribed by IRD, based on innovative knowledge, skills, technology, or methods and with annual turnover not exceeding NPR 10 crore, may qualify for a 100% income-tax exemption for its first five years from commencement of transactions. The exemption is conditional; annual return and other applicable filing obligations continue.</p>
                     </div>
-                </div>
+                </section>
 
-                <div id="vat" class="scroll-mt-32">
+                <section id="individual" class="scroll-mt-32">
+                    <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Unified Individual Income Tax (FY 2083/84)</h2>
+                    <p>FY 2083/84 uses a unified schedule rather than separate single and married tables. Rates apply progressively to taxable income.</p>
+                    <div class="overflow-x-auto mt-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-themeSurface border-b border-gold text-themeText"><th class="p-4 font-serif font-semibold">Taxable income band</th><th class="p-4 font-serif font-semibold">Rate</th></tr></thead>
+                            <tbody class="text-themeMuted text-sm">
+                                <tr class="border-b border-themeBorder"><td class="p-4">First NPR 10,00,000</td><td class="p-4 font-semibold text-themeText">1% Social Security Tax</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Next NPR 5,00,000 (to NPR 15,00,000)</td><td class="p-4 font-semibold text-themeText">10%</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Next NPR 10,00,000 (to NPR 25,00,000)</td><td class="p-4 font-semibold text-themeText">20%</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Next NPR 15,00,000 (to NPR 40,00,000)</td><td class="p-4 font-semibold text-themeText">27%</td></tr>
+                                <tr><td class="p-4">Above NPR 40,00,000</td><td class="p-4 font-semibold text-themeText">29%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm">The 1% Social Security Tax is waived for eligible SSF contributors, sole proprietors, and pensioners. The top marginal rate is 29%, down from 39% under the cited FY 2082/83 schedule.</p>
+                </section>
+
+                <section id="deductions" class="scroll-mt-32">
+                    <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Allowable Deductions &amp; Rebates</h2>
+                    <div class="overflow-x-auto mt-6">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-themeSurface border-b border-gold text-themeText"><th class="p-4 font-serif font-semibold">Category</th><th class="p-4 font-serif font-semibold">FY 2083/84 limit / treatment</th></tr></thead>
+                            <tbody class="text-themeMuted text-sm">
+                                <tr class="border-b border-themeBorder"><td class="p-4">Retirement fund (SSF, EPF, CIT)</td><td class="p-4">Lower of actual eligible contribution, NPR 5,00,000, or one-third of assessable income</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Life insurance premium</td><td class="p-4">Up to NPR 40,000 per year</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Health insurance premium</td><td class="p-4">Up to NPR 20,000 per year</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Private house insurance</td><td class="p-4">Up to NPR 10,000 per year</td></tr>
+                                <tr class="border-b border-themeBorder"><td class="p-4">Remote area allowance (Schedule 1, categories A–E)</td><td class="p-4">NPR 50,000 (A), reducing by category to NPR 10,000 (E)</td></tr>
+                                <tr><td class="p-4">Female tax credit</td><td class="p-4">10% rebate on computed income tax for a resident woman whose sole income source is employment</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm">Deductions and rebates are subject to statutory eligibility, documentation, and applicable limits.</p>
+                </section>
+
+                <section id="comparison" class="scroll-mt-32">
+                    <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">FY 2082/83 vs. FY 2083/84 Tax Comparison</h2>
+                    <p>Enter annual taxable income after eligible deductions to compare the two schedules. This estimate does not calculate deductions or other credits.</p>
+                    <form id="tax-comparison-form" class="bg-themeSurface border border-themeBorder rounded-lg p-6 md:p-8 not-prose">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <label class="block text-sm text-themeMuted" for="taxable-income">Annual taxable income (NPR)
+                                <input id="taxable-income" name="taxable-income" type="number" min="0" step="1000" inputmode="decimal" class="mt-2 w-full bg-themeBg border border-themeBorder text-themeText px-4 py-3 rounded focus:outline-none focus:border-gold" placeholder="Enter taxable income" required>
+                            </label>
+                            <label class="block text-sm text-themeMuted" for="legacy-marital-status">FY 2082/83 slab
+                                <select id="legacy-marital-status" name="legacy-marital-status" class="mt-2 w-full bg-themeBg border border-themeBorder text-themeText px-4 py-3 rounded focus:outline-none focus:border-gold">
+                                    <option value="single">Single / unmarried</option>
+                                    <option value="married">Married</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                            <label class="flex items-start gap-3 text-sm text-themeMuted">
+                                <input id="social-security-exempt" name="social-security-exempt" type="checkbox" class="mt-1 accent-gold">
+                                <span><strong class="text-themeText">SSF / 1% Social Security Tax exemption</strong><br>Apply the base-tier waiver if eligible (including applicable sole proprietors or pensioners).</span>
+                            </label>
+                            <label class="flex items-start gap-3 text-sm text-themeMuted">
+                                <input id="female-tax-credit" name="female-tax-credit" type="checkbox" class="mt-1 accent-gold">
+                                <span><strong class="text-themeText">Female employment tax credit</strong><br>Apply the 10% rebate only if the resident-woman, sole-employment-income conditions are met.</span>
+                            </label>
+                        </div>
+                        <div id="tax-comparison-results" class="mt-8 rounded border border-themeBorder bg-themeBg p-5 text-sm text-themeMuted" aria-live="polite">Enter taxable income to see an indicative comparison.</div>
+                        <p class="text-xs text-themeMuted mt-4 mb-0">The FY 2082/83 comparison uses the prior single or married schedule. Selected SSF and female-credit options are applied consistently to both estimates; confirm eligibility for each year. Actual liability can differ based on income type, deductions, credits, and eligibility. This is not a filing calculation.</p>
+                    </form>
+                </section>
+
+                <section id="vat" class="scroll-mt-32">
                     <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Value Added Tax (VAT)</h2>
-                    <p>The standard VAT rate is <strong>13%</strong>. Registration is mandatory if business transactions in the last 12 months exceed specific thresholds.</p>
+                    <p>The standard VAT rate is <strong>13%</strong>. Registration thresholds and exemptions depend on the nature of the business and applicable VAT rules.</p>
                     <ul class="bg-themeBg p-6 rounded border border-themeBorder text-themeMuted text-sm list-disc pl-5 mt-4">
-                        <li class="mb-2"><strong>Goods Threshold:</strong> Exceeding NPR 50 Lakhs (5 Million).</li>
-                        <li class="mb-2"><strong>Services Threshold:</strong> Exceeding NPR 20 Lakhs (2 Million).</li>
-                        <li><strong>Filing Deadline:</strong> By the 25th of the following Nepali month.</li>
+                        <li class="mb-2"><strong>Goods threshold:</strong> NPR 50 lakhs in transactions over the preceding 12 months.</li>
+                        <li class="mb-2"><strong>Services threshold:</strong> NPR 20 lakhs in transactions over the preceding 12 months.</li>
+                        <li><strong>Filing deadline:</strong> Generally by the 25th of the following Nepali month; confirm the taxpayer's filing period with IRD.</li>
                     </ul>
-                </div>
+                </section>
 
+                <section id="tds" class="scroll-mt-32">
+                    <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Withholding Tax (TDS)</h2>
+                    <p>Salary withholding should reflect the employee's applicable annual income-tax liability, eligible deductions, and credits. For FY 2083/84, deposit monthly salary TDS with IRD within 25 days after the end of the Nepali month.</p>
+                    <p class="text-sm">Keep payroll calculations, employee declarations, TDS deposits, and electronic filings reconciled. Confirm current IRD procedures and deadlines before submission.</p>
+                </section>
             </div>
         </div>
     </div>

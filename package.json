@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test && node --input-type=module --check < public/js/app.js && node --input-type=module --check < public/js/db.js && node --check public/js/tax-calculator.mjs"
   },
   "keywords": [],
   "author": "",

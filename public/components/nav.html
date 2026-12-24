@@ -2,7 +2,7 @@
     class="fixed w-full top-0 z-50 transition-all duration-500 py-4 lg:py-5 border-b border-transparent bg-themeBg/95 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-6 lg:px-8 flex justify-between items-center">
 
-        <a onclick="navigateTo('home'); closeMobileMenu();" class="flex items-center gap-2 xl:gap-3 interactable group cursor-pointer z-50">
+        <a onclick="navigateTo('home')" class="flex items-center gap-2 xl:gap-3 interactable group cursor-pointer z-50">
             <img src="/assets/logo-icon.png" alt="Ugratara Icon" class="h-10 w-10 xl:h-14 xl:w-14 object-contain transform group-hover:scale-105 transition-transform duration-500">
             <div class="flex flex-col">
                 <span class="font-serif text-xl font-bold tracking-widest text-themeText">UGRATARA</span>
@@ -48,7 +48,7 @@
             </button>
         </div>
 
-        <button id="mobile-menu-btn" class="lg:hidden text-gold p-2 interactable z-50 focus:outline-none" onclick="openMobileMenu()">
+        <button id="mobile-menu-btn" class="lg:hidden text-gold p-2 interactable z-50 focus:outline-none" aria-controls="mobile-menu" aria-expanded="false">
             <i data-lucide="menu" class="w-8 h-8" id="mobile-icon-menu"></i>
             <i data-lucide="x" class="w-8 h-8 hidden" id="mobile-icon-close"></i>
         </button>
@@ -56,26 +56,27 @@
 </nav>
 
 <div id="mobile-menu"
-    class="fixed inset-0 bg-themeBg/98 backdrop-blur-xl z-40 flex flex-col justify-center items-center gap-7 border-b border-gold transform translate-x-full transition-transform duration-300 ease-in-out">
+    class="fixed inset-0 bg-themeBg/98 backdrop-blur-xl z-40 flex flex-col justify-center items-center gap-7 border-b border-gold transform translate-x-full transition-transform duration-300 ease-in-out"
+    aria-label="Mobile navigation" aria-hidden="true" inert>
     
-    <a onclick="navigateTo('home'); closeMobileMenu();"
+    <a onclick="navigateTo('home')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">Home</a>
-    <a onclick="navigateTo('about'); closeMobileMenu();"
+    <a onclick="navigateTo('about')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">About</a>
-    <a onclick="navigateTo('services'); closeMobileMenu();"
+    <a onclick="navigateTo('services')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">Services</a>
-    <a onclick="navigateTo('methodology'); closeMobileMenu();"
+    <a onclick="navigateTo('methodology')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">Methodology</a>
-    <a onclick="navigateTo('taxation'); closeMobileMenu();"
+    <a onclick="navigateTo('taxation')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">Tax Rules</a>
-    <a onclick="navigateTo('intelligence'); closeMobileMenu();"
+    <a onclick="navigateTo('intelligence')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">Knowledge Base</a>
-    <a onclick="navigateTo('ai-assistant'); closeMobileMenu();"
+    <a onclick="navigateTo('ai-assistant')"
         class="nav-link text-xl font-serif text-gold uppercase tracking-widest cursor-pointer flex items-center gap-2">AI ✨</a>
-    <a onclick="navigateTo('faq'); closeMobileMenu();"
+    <a onclick="navigateTo('faq')"
         class="nav-link text-xl font-serif text-themeText hover:text-gold uppercase tracking-widest cursor-pointer transition-colors">FAQ</a>
 
-    <a onclick="navigateTo('contact'); closeMobileMenu();"
+    <a onclick="navigateTo('contact')"
         class="btn-solid-gold px-10 py-4 rounded text-sm uppercase tracking-[0.2em] font-semibold mt-4 cursor-pointer">Contact</a>
 
     <button onclick="toggleTheme()" id="themeToggleMobile"

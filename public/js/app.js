@@ -1,28 +1,41 @@
 import { db } from './db.js';
+import { calculateIncomeTax } from './tax-calculator.mjs';
 
 let observer;
+let countObserver;
+let processObserver;
+let scrollMotionScheduled = false;
+let motionInteractionsBound = false;
+let toastTimeout;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (!reducedMotion.matches) document.documentElement.classList.add('motion-ready');
 
 const faqData = [
-    { q: "What are the income tax slabs for an unmarried individual in Nepal (FY 2082/83)?", a: "Up to NPR 500,000: 1%; NPR 500,001–700,000: 10%; NPR 700,001–1,000,000: 20%; NPR 1,000,001–2,000,000: 30%; NPR 2,000,001–5,000,000: 36%; Above NPR 5,000,000: 39%." },
-    { q: "What are the income tax slabs for a married individual in Nepal (FY 2082/83)?", a: "Same slabs but the 1% tier starts at NPR 600,000 (instead of 500,000). All subsequent thresholds are effectively NPR 100,000 higher than single filers." },
-    { q: "What is the standard corporate income tax rate in Nepal?", a: "25% for most companies. 30% applies to banks, telecom, and insurance companies. 40% applies to cigarette, liquor, and tobacco manufacturers." },
-    { q: "What tax exemptions are available for IT companies in Nepal?", a: "IT companies exporting services enjoy a 75% tax exemption. Startups (turnover below NPR 100 million) are eligible for 100% exemption for up to 5 years." },
+    { q: "What are Nepal's individual income tax slabs for FY 2083/84?", a: "The unified schedule is: first NPR 1,000,000 at 1% Social Security Tax; next NPR 500,000 at 10%; next NPR 1,000,000 at 20%; next NPR 1,500,000 at 27%; and taxable income above NPR 4,000,000 at 29%. The 1% levy is waived for eligible SSF contributors, sole proprietors, and pensioners. Verify eligibility and rates with IRD before filing." },
+    { q: "Does FY 2083/84 still have separate single and married income-tax slabs?", a: "The FY 2083/84 schedule is unified. The FY 2082/83 comparison retains its prior marital-status bands, including different lower thresholds; use the unified schedule for FY 2083/84." },
+    { q: "What deductions and rebates are available for FY 2083/84?", a: "Subject to statutory conditions: eligible retirement-fund contributions up to the lower of actual contribution, NPR 500,000, or one-third of assessable income; life insurance up to NPR 40,000; health insurance up to NPR 20,000; private house insurance up to NPR 10,000; prescribed remote-area allowance; and a 10% tax rebate for a resident woman whose sole income is employment." },
+    { q: "What is the standard corporate income tax rate in Nepal for FY 2083/84?", a: "The standard business rate is 25%. Certain sectors, including banks and financial institutions, insurance, telecom/internet, specified financial transactions, tobacco, and alcohol businesses, may be taxed at 30%; qualifying concessions can also apply." },
+    { q: "Can a startup in Nepal get an income-tax exemption?", a: "A startup prescribed by IRD, based on innovative knowledge, skills, technology, or methods and with annual turnover up to NPR 100 million, may qualify for a 100% income-tax exemption for the first five years from commencement of transactions. Annual filing and other conditions still apply." },
+    { q: "When must monthly salary TDS be deposited?", a: "For FY 2083/84, monthly salary TDS is due to IRD within 25 days after the end of the Nepali month. Confirm the current filing and payment procedure with IRD." },
+    { q: "What is the female tax credit in Nepal?", a: "A 10% rebate on computed income tax is available to a resident woman whose sole income source is employment, subject to statutory conditions." },
     { q: "What is the VAT rate in Nepal?", a: "The standard VAT rate is 13%. Essential goods and services (e.g., basic food, healthcare, education) are exempt. The registration threshold is NPR 5 million annual turnover." },
     { q: "When is the VAT return filing deadline in Nepal?", a: "VAT returns are due monthly (by 25th of the following month) for most businesses, or quarterly for businesses meeting certain criteria." },
-    { q: "What are the income tax filing deadlines in Nepal?", a: "Individual tax returns must be filed by the end of Ashwin (mid-October each year). Late filing attracts a penalty of 0.1% per day on unpaid tax." },
+    { q: "What are the income tax filing deadlines in Nepal?", a: "Return deadlines and late-filing consequences depend on taxpayer category and current IRD rules. Check the latest official IRD notices or consult a tax professional." },
     { q: "What is the TDS rate on dividends in Nepal?", a: "TDS on dividends is 5% for residents. For non-resident dividends, higher rates apply as specified by the Income Tax Act." },
     { q: "What is the TDS rate on contracts in Nepal?", a: "TDS on contract payments is 1.5% for resident contractors issuing VAT invoices." },
     { q: "What is presumptive tax for small businesses in Nepal?", a: "Small businesses with annual turnover below NPR 3 million may pay a flat presumptive tax ranging from NPR 2,500 to NPR 7,500 depending on location." },
-    { q: "What is the excise duty on alcohol and liquor in Nepal?", a: "Excise duties range from 10% to 50% depending on the product type and alcohol content." },
-    { q: "Are electric vehicles (EVs) exempt from excise duty in Nepal?", a: "Yes. Electric vehicles enjoy exemptions or heavily reduced excise duty rates under Nepal's green vehicle policy." },
+    { q: "What tax concessions may apply to IT businesses in Nepal?", a: "Certain qualifying foreign-currency income from business-process outsourcing, software programming, and cloud-computing services may receive a 50% exemption on the applicable rate through FY 2084/85. This is not a blanket IT-company exemption; verify activity and eligibility with IRD." },
+    { q: "What is the excise duty on alcohol and liquor in Nepal?", a: "Excise rates depend on the product classification and current excise schedule. Verify the applicable rate with IRD before pricing or filing." },
+    { q: "Are electric vehicles (EVs) exempt from excise duty in Nepal?", a: "EV excise and customs treatment varies by vehicle classification and current Finance Act schedules. Check the current IRD or Customs guidance rather than assuming a blanket exemption." },
     { q: "How do I file my income tax return online in Nepal?", a: "File through the IRD's e-filing portal at ird.gov.np. You need to register, obtain your PAN, and upload your financial details." },
     { q: "What is PAN and is it mandatory in Nepal?", a: "PAN (Permanent Account Number) is mandatory for all individuals and businesses with taxable income." },
-    { q: "What is the tax treatment of service exports from Nepal?", a: "Service exports are subject to a highly subsidized 5% final tax rate as an incentive for earning foreign currency." },
-    { q: "What penalties apply for late tax filing in Nepal?", a: "A penalty of 0.1% per day on the unpaid tax liability applies for late filing, plus additional interest charges." },
-    { q: "What is the VAT registration threshold in Nepal?", a: "Businesses with annual turnover exceeding NPR 5,000,000 (Goods) or NPR 2,000,000 (Services) must register for VAT." },
+    { q: "What is the tax treatment of service exports from Nepal?", a: "Tax treatment depends on the type of service, source of income, foreign-currency receipts, and eligibility for statutory concessions. Confirm the applicable rule with IRD before applying a reduced rate." },
+    { q: "What penalties apply for late tax filing in Nepal?", a: "Late-filing penalties and interest depend on the applicable law and taxpayer circumstances. Verify the current amount and process with IRD." },
+    { q: "What is the VAT registration threshold in Nepal?", a: "Businesses whose transactions in the preceding 12 months exceed NPR 5,000,000 for goods or NPR 2,000,000 for services may need to register; confirm the applicable category and exceptions with IRD." },
     { q: "What taxes apply to banks and financial institutions in Nepal?", a: "Banks and financial institutions pay a higher corporate tax rate of 30%." },
     { q: "What is the TDS on rent and royalties in Nepal?", a: "TDS on commercial rent is 10% for resident landlords. Royalties paid to residents attract 15% TDS." },
-    { q: "Can startups in Nepal get income tax exemptions?", a: "Yes. Startups with annual turnover not exceeding NPR 100 million are eligible for 100% income tax exemption for their first 5 years." },
+    { q: "Can a resident woman claim the 10% tax rebate?", a: "The rebate is subject to the condition that employment is the resident woman's sole income source, and to all applicable statutory requirements." },
     { q: "What documents are required for tax filing in Nepal?", a: "Typically required: PAN card, audited financial statements, bank statements, TDS certificates, and VAT returns." },
     { q: "What is the dividend tax for resident shareholders in Nepal?", a: "Dividends paid to resident shareholders are subject to a final withholding tax of 5%." },
     { q: "Where can I find the latest official tax rules and circulars in Nepal?", a: "All official tax rules and circulars are published on the Inland Revenue Department's official website: ird.gov.np." }
@@ -66,7 +79,14 @@ window.navigateTo = async function (route, pushState = true) {
             </div>` + html;
         }
 
-        document.getElementById('app-root').innerHTML = finalHtml;
+        const appRoot = document.getElementById('app-root');
+        appRoot.innerHTML = finalHtml;
+        if (!reducedMotion.matches && typeof appRoot.animate === 'function') {
+            appRoot.animate(
+                [{ opacity: 0, transform: 'translate3d(0, 8px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }],
+                { duration: 280, easing: 'ease-out' }
+            );
+        }
         window.scrollTo(0, 0);
 
         // Update Browser History
@@ -76,25 +96,43 @@ window.navigateTo = async function (route, pushState = true) {
         }
 
         // Update SEO Titles
-        const titles = { 'home': 'Ugratara Advisors', 'about': 'About Us | Ugratara', 'hari-sapkota': 'Hari Sapkota | Ugratara', 'services': 'Services | Ugratara', 'faq': 'Knowledge Base | Ugratara', 'contact': 'Contact | Ugratara' };
+        const titles = {
+            'home': 'Ugratara Advisors',
+            'about': 'About Us | Ugratara',
+            'hari-sapkota': 'Hari Sapkota | Ugratara',
+            'services': 'Services | Ugratara',
+            'methodology': 'Our Methodology | Ugratara',
+            'taxation': 'Tax Rules | Ugratara',
+            'faq': 'Knowledge Base | Ugratara',
+            'contact': 'Contact | Ugratara',
+            'intelligence': 'Financial Insights | Ugratara',
+            'ai-assistant': 'AI Tax Assistant | Ugratara',
+            'privacy-terms': 'Privacy & Terms | Ugratara',
+            'service-detail': 'Service Details | Ugratara',
+            'article-detail': 'Financial Insights | Ugratara'
+        };
         document.title = titles[baseRoute] || 'Ugratara Advisors';
+        const robotsMeta = document.querySelector('meta[name="robots"]');
+        if (robotsMeta) robotsMeta.content = route === 'hari-sapkota' ? 'noindex, nofollow' : 'index, follow';
 
         // --- AUTOMATICALLY TRIGGER RENDERS BASED ON THE PAGE YOU LOADED ---
         if (baseRoute === 'home') {
             renderHomeGrids();
-            loadNewsTicker(); 
         }
 
         if (baseRoute === 'ai-assistant') initAIAssistant();
         if (baseRoute === 'services') renderFullServices();
         if (baseRoute === 'intelligence') renderFullArticles();
         if (baseRoute === 'faq') initFAQ();
+        if (baseRoute === 'taxation') initTaxCalculator(appRoot);
         if (baseRoute === 'service-detail' && paramId) loadServiceDetail(paramId);
         if (baseRoute === 'article-detail' && paramId) loadArticleDetail(paramId);
 
-        // Bind contact form logic if we are on the contact page
-        if (baseRoute === 'contact') bindContactForm();
+        if (baseRoute === 'contact') bindContactForm(appRoot);
 
+        preparePageMotion(appRoot);
+        initCountUps(appRoot);
+        initProcessSteps(appRoot);
         lucide.createIcons();
         initReveals();
         bindCustomCursor();
@@ -109,6 +147,12 @@ window.addEventListener('popstate', (event) => {
     const route = event.state && event.state.route ? event.state.route : 'home';
     navigateTo(route, false);
 });
+
+window.navigateToLeadership = async function () {
+    await window.navigateTo('about');
+    const leadership = document.getElementById('leadership');
+    if (leadership) leadership.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+};
 
 
 // ==========================================
@@ -159,6 +203,93 @@ function loadArticleDetail(id) {
         <div class="flex justify-between items-center border-b border-themeBorder pb-6 mb-8"><span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold bg-themeBg px-3 py-1 rounded">${a.category}</span><span class="text-themeMuted text-sm font-light">Reading Time: ${a.time}</span></div>
         <h1>${a.title}</h1><p class="text-lg font-medium text-themeText border-l-2 border-gold pl-4 mb-8">${a.brief}</p>${a.content}
         <div class="mt-16 bg-navy p-8 rounded border border-gold text-center"><h4 class="text-white font-serif text-2xl mb-4">Need personalized advice?</h4><button onclick="navigateTo('contact')" class="btn-solid-gold px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold interactable">Consult Ugratara Experts</button></div>`;
+}
+
+function initTaxCalculator(root) {
+    const form = root.querySelector('#tax-comparison-form');
+    const incomeInput = form?.querySelector('#taxable-income');
+    const results = form?.querySelector('#tax-comparison-results');
+    if (!form || !incomeInput || !results) return;
+
+    const maritalStatus = form.querySelector('#legacy-marital-status');
+    const socialSecurityExempt = form.querySelector('#social-security-exempt');
+    const femaleTaxCredit = form.querySelector('#female-tax-credit');
+    const formatNpr = amount => new Intl.NumberFormat('en-NP', { maximumFractionDigits: 0 }).format(amount);
+
+    const updateComparison = () => {
+        const rawIncome = incomeInput.value.trim();
+        const taxableIncome = Number(rawIncome);
+        if (!rawIncome || !Number.isFinite(taxableIncome) || taxableIncome < 0) {
+            results.textContent = 'Enter taxable income to see an indicative comparison.';
+            return;
+        }
+
+        const options = {
+            taxableIncome,
+            maritalStatus: maritalStatus.value,
+            socialSecurityExempt: socialSecurityExempt.checked,
+            femaleTaxCredit: femaleTaxCredit.checked
+        };
+        const priorYearTax = calculateIncomeTax({ ...options, year: '2082/83' }).tax;
+        const currentYearTax = calculateIncomeTax({ ...options, year: '2083/84' }).tax;
+        const difference = priorYearTax - currentYearTax;
+        const differenceLabel = difference >= 0
+            ? `Estimated reduction: NPR ${formatNpr(difference)}`
+            : `Estimated increase: NPR ${formatNpr(Math.abs(difference))}`;
+
+        results.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div><span class="block text-xs uppercase tracking-wider">FY 2082/83 estimate</span><strong class="block text-themeText text-lg mt-1">NPR ${formatNpr(priorYearTax)}</strong></div>
+                <div><span class="block text-xs uppercase tracking-wider">FY 2083/84 estimate</span><strong class="block text-themeText text-lg mt-1">NPR ${formatNpr(currentYearTax)}</strong></div>
+                <div><span class="block text-xs uppercase tracking-wider">Difference</span><strong class="block text-gold text-lg mt-1">${differenceLabel}</strong></div>
+            </div>`;
+    };
+
+    form.addEventListener('input', updateComparison);
+    form.addEventListener('change', updateComparison);
+}
+
+function bindContactForm(root) {
+    const form = root.querySelector('#contact-form');
+    const submitButton = form?.querySelector('button[type="submit"]');
+    const status = root.querySelector('#form-status');
+    if (!form || !submitButton || !status) return;
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending securely...';
+        status.classList.add('hidden');
+
+        const payload = {
+            company: root.querySelector('#contact-company').value.trim(),
+            email: root.querySelector('#contact-email').value.trim(),
+            domain: root.querySelector('#contact-domain').value,
+            message: root.querySelector('#contact-message').value.trim()
+        };
+
+        try {
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error('Inquiry request was not accepted.');
+
+            status.classList.remove('hidden', 'text-red-500', 'border-red-500', 'bg-red-500/10');
+            status.classList.add('text-gold', 'border-gold', 'bg-gold/10');
+            status.textContent = 'Inquiry sent successfully. A partner will review your request.';
+            form.reset();
+        } catch {
+            status.classList.remove('hidden', 'text-gold', 'border-gold', 'bg-gold/10');
+            status.classList.add('text-red-500', 'border-red-500', 'bg-red-500/10');
+            status.textContent = 'Failed to send. Please try again or email us directly.';
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Submit Inquiry';
+        }
+    });
 }
 
 
@@ -368,43 +499,221 @@ async function handleChecklistGenerate() {
 }
 
 
-// FULLY RESTORED NEWS TICKER LOGIC
-async function loadNewsTicker() {
-    const wrap = document.getElementById('news-ticker-wrap');
-    const content = document.getElementById('news-ticker-content');
-    if (!wrap || !content) return;
+function preparePageMotion(root) {
+    root.querySelectorAll('section').forEach(section => section.classList.add('reveal'));
 
-    try {
-        const res = await fetch('/api/news');
-        const data = await res.json();
+    const heading = root.querySelector('h1');
+    const hero = heading && (heading.closest('section') || heading.parentElement);
+    if (hero) hero.classList.add('page-hero', 'reveal');
 
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-            const headlinesHtml = data.data.map(item => {
-                const date = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                return `<span class="ticker-item"><span class="text-white opacity-60 mr-2 uppercase text-[10px] tracking-widest">[${date}]</span> <a href="${item.link}" target="_blank" class="hover:text-white transition-colors cursor-pointer interactable">${item.title}</a></span>`;
-            }).join('');
+    root.querySelectorAll('.grid').forEach(grid => {
+        Array.from(grid.children).forEach((item, index) => {
+            item.classList.add('motion-stagger');
+            item.style.setProperty('--stagger-delay', `${Math.min(index, 6) * 70}ms`);
+        });
+    });
 
-            content.innerHTML = headlinesHtml;
-            wrap.classList.remove('hidden'); 
-            bindCustomCursor();
-        } else {
-            content.innerHTML = `<span class="ticker-item text-themeMuted">Live financial news feed temporarily unavailable.</span>`;
-            wrap.classList.remove('hidden');
-        }
-    } catch (error) {
-        console.error("Failed to load news ticker:", error);
+    root.querySelectorAll('.btn-solid-gold, .btn-gold-fill').forEach(button => button.classList.add('magnetic-button'));
+}
+
+function initCountUps(root) {
+    if (countObserver) countObserver.disconnect();
+    const counters = root.querySelectorAll('[data-count-up]');
+    const renderFinalValue = element => {
+        const target = Number(element.dataset.countUp);
+        const suffix = element.dataset.countSuffix || '';
+        element.textContent = `${target.toLocaleString()}${suffix}`;
+    };
+
+    if (reducedMotion.matches || typeof IntersectionObserver === 'undefined') {
+        counters.forEach(renderFinalValue);
+        return;
     }
+
+    countObserver = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const element = entry.target;
+            const target = Number(element.dataset.countUp);
+            const suffix = element.dataset.countSuffix || '';
+            const startTime = performance.now();
+            activeObserver.unobserve(element);
+
+            const tick = currentTime => {
+                if (!element.isConnected) return;
+                const progress = Math.min((currentTime - startTime) / 1100, 1);
+                element.textContent = `${Math.round(target * progress).toLocaleString()}${suffix}`;
+                if (progress < 1) requestAnimationFrame(tick);
+            };
+
+            requestAnimationFrame(tick);
+        });
+    }, { threshold: 0.65 });
+
+    counters.forEach(counter => countObserver.observe(counter));
+}
+
+function initProcessSteps(root) {
+    if (processObserver) processObserver.disconnect();
+    const steps = Array.from(root.querySelectorAll('[data-process-step]'));
+    const controls = Array.from(root.querySelectorAll('[data-process-target]'));
+    if (!steps.length || !controls.length) return;
+
+    const setActiveStep = id => {
+        controls.forEach(control => {
+            const active = control.dataset.processTarget === id;
+            control.classList.toggle('is-active', active);
+            control.setAttribute('aria-pressed', String(active));
+        });
+        steps.forEach(step => step.classList.toggle('is-current', step.id === id));
+    };
+
+    controls.forEach(control => {
+        control.addEventListener('click', () => {
+            const step = document.getElementById(control.dataset.processTarget);
+            if (!step) return;
+            setActiveStep(step.id);
+            step.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+        });
+    });
+
+    if (reducedMotion.matches || typeof IntersectionObserver === 'undefined') {
+        setActiveStep(steps[0].id);
+        return;
+    }
+
+    processObserver = new IntersectionObserver(entries => {
+        const activeEntry = entries
+            .filter(entry => entry.isIntersecting)
+            .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+        if (activeEntry) setActiveStep(activeEntry.target.id);
+    }, { rootMargin: '-35% 0px -50% 0px', threshold: 0 });
+
+    steps.forEach(step => processObserver.observe(step));
 }
 
 function initReveals() {
     if (observer) observer.disconnect();
     const reveals = document.querySelectorAll('.reveal');
     reveals.forEach(el => el.classList.remove('active'));
-    observer = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); obs.unobserve(entry.target); } });
+
+    if (reducedMotion.matches || typeof IntersectionObserver === 'undefined') {
+        reveals.forEach(el => el.classList.add('active'));
+        return;
+    }
+
+    observer = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                activeObserver.unobserve(entry.target);
+            }
+        });
     }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
-    setTimeout(() => reveals.forEach(el => observer.observe(el)), 50);
+    const activeObserver = observer;
+    requestAnimationFrame(() => reveals.forEach(el => activeObserver.observe(el)));
 }
+
+function updateScrollMotion() {
+    if (scrollMotionScheduled) return;
+    scrollMotionScheduled = true;
+    requestAnimationFrame(() => {
+        const progress = document.getElementById('scroll-progress');
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (progress) progress.style.transform = `scaleX(${scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0})`;
+
+        if (!reducedMotion.matches) {
+            const hero = document.querySelector('.page-hero');
+            if (hero) hero.style.setProperty('--hero-shift', `${Math.min(window.scrollY * 0.12, 56)}px`);
+        }
+
+        scrollMotionScheduled = false;
+    });
+}
+
+function bindMotionInteractions() {
+    if (motionInteractionsBound || reducedMotion.matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    motionInteractionsBound = true;
+
+    document.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+
+        const card = event.target.closest('.service-card, .team-card');
+        if (card) {
+            const bounds = card.getBoundingClientRect();
+            const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
+            const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
+            card.style.setProperty('--tilt-x', `${(-vertical * 4).toFixed(2)}deg`);
+            card.style.setProperty('--tilt-y', `${(horizontal * 4).toFixed(2)}deg`);
+        }
+
+        const button = event.target.closest('.magnetic-button');
+        if (button) {
+            const bounds = button.getBoundingClientRect();
+            const x = event.clientX - (bounds.left + bounds.width / 2);
+            const y = event.clientY - (bounds.top + bounds.height / 2);
+            button.style.setProperty('--magnetic-x', `${(x * 0.08).toFixed(2)}px`);
+            button.style.setProperty('--magnetic-y', `${(y * 0.08).toFixed(2)}px`);
+        }
+    }, { passive: true });
+
+    document.addEventListener('pointerout', event => {
+        if (!(event.target instanceof Element)) return;
+        const relatedTarget = event.relatedTarget;
+        const card = event.target.closest('.service-card, .team-card');
+        if (card && !(relatedTarget instanceof Node && card.contains(relatedTarget))) {
+            card.style.setProperty('--tilt-x', '0deg');
+            card.style.setProperty('--tilt-y', '0deg');
+        }
+
+        const button = event.target.closest('.magnetic-button');
+        if (button && !(relatedTarget instanceof Node && button.contains(relatedTarget))) {
+            button.style.setProperty('--magnetic-x', '0px');
+            button.style.setProperty('--magnetic-y', '0px');
+        }
+    });
+}
+
+function showSiteToast(message) {
+    const toast = document.getElementById('site-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+}
+
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    if (!copied) throw new Error('Clipboard copy was rejected by the browser.');
+}
+
+document.addEventListener('click', async event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest('[data-copy-email]');
+    if (!button) return;
+
+    try {
+        await copyTextToClipboard(button.dataset.copyEmail);
+        showSiteToast('Email address copied.');
+    } catch (error) {
+        console.error('Unable to copy email address:', error);
+        showSiteToast('Could not copy. Please select the email address instead.');
+    }
+});
 
 function bindCustomCursor() {
     if (window.innerWidth > 768) {
@@ -422,10 +731,18 @@ function toggleMobileMenu() {
     const mobileMenu = document.getElementById('mobile-menu');
     const iconMenu = document.getElementById('mobile-icon-menu');
     const iconClose = document.getElementById('mobile-icon-close');
+    const menuButton = document.getElementById('mobile-menu-btn');
     if (mobileMenu.classList.contains('open')) {
         mobileMenu.classList.remove('open'); iconMenu.classList.remove('hidden'); iconClose.classList.add('hidden'); document.body.style.overflowY = 'auto';
+        mobileMenu.setAttribute('aria-hidden', 'true');
+        mobileMenu.inert = true;
+        if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+        if (menuButton && mobileMenu.contains(document.activeElement)) menuButton.focus();
     } else {
         mobileMenu.classList.add('open'); iconMenu.classList.add('hidden'); iconClose.classList.remove('hidden'); document.body.style.overflowY = 'hidden';
+        mobileMenu.setAttribute('aria-hidden', 'false');
+        mobileMenu.inert = false;
+        if (menuButton) menuButton.setAttribute('aria-expanded', 'true');
     }
 }
 
@@ -450,7 +767,15 @@ async function boot() {
             const navbar = document.getElementById('navbar');
             if (window.scrollY > 20) { navbar.classList.add('nav-scrolled', 'py-2'); navbar.classList.remove('py-4', 'md:py-6', 'border-transparent'); }
             else { navbar.classList.remove('nav-scrolled', 'py-2'); navbar.classList.add('py-4', 'md:py-6', 'border-transparent'); }
+        }, { passive: true });
+
+        window.addEventListener('scroll', updateScrollMotion, { passive: true });
+        window.addEventListener('resize', updateScrollMotion);
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && document.getElementById('mobile-menu')?.classList.contains('open')) toggleMobileMenu();
         });
+        bindMotionInteractions();
+        updateScrollMotion();
 
         if (window.innerWidth > 768) {
             const cursorDot = document.querySelector('.cursor-dot');
