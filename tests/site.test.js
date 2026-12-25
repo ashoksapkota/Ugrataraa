@@ -262,6 +262,7 @@ test('mobile tax tables, theme tokens, route metadata, crawlers, and static cach
     const sitemap = read('public/sitemap.xml');
     const server = read('server.js');
     const cache = read('public/.htaccess');
+    const workflow = read('.github/workflows/deploy.yml');
     const services = read('public/pages/services.html');
     const serviceAnswer = services.match(/class="tax-answer-first[^"]*">([^<]+)<\/p>/)?.[1] || '';
     const taxGuides = app.match(/const taxGuideMetadata = \{([\s\S]*?)\n\};/)?.[1] || '';
@@ -288,6 +289,7 @@ test('mobile tax tables, theme tokens, route metadata, crawlers, and static cach
     assert.match(server, /dateModified: '2026-12-25'/);
     assert.match(server, /'@type': 'FAQPage'/);
     assert.match(server, /'@type': 'Person'/);
+    assert.match(workflow, /printf '%s\\n' "\$GITHUB_SHA" > tmp\/restart\.txt/);
     const serviceFAQs = server.match(/const serviceFAQs = \[([\s\S]*?)\n\];/)?.[1] || '';
     const taxFAQs = server.match(/const taxFAQs = \[([\s\S]*?)\n\];/)?.[1] || '';
     assert.equal((serviceFAQs.match(/^\s*\[/gm) || []).length, 6);

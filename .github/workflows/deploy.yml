@@ -23,7 +23,7 @@ jobs:
     - name: 🔄 Trigger cPanel Server Restart
       run: |
         mkdir -p tmp
-        touch tmp/restart.txt
+        printf '%s\n' "$GITHUB_SHA" > tmp/restart.txt
 
     - name: 📂 Sync files via FTP
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
