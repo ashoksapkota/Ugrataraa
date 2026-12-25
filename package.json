@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test && node --input-type=module --check < public/js/app.js && node --input-type=module --check < public/js/db.js && node --check public/js/tax-calculator.mjs"
+    "test": "node --test && node --check server.js && node --input-type=module --check < public/js/app.js && node --input-type=module --check < public/js/db.js && node --input-type=module --check < public/js/ai.js && node --check public/js/tax-calculator.mjs"
   },
   "keywords": [],
   "author": "",

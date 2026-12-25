@@ -1,4 +1,4 @@
-<section class="py-20 md:py-32 bg-themeBg">
+<section class="tax-page py-20 md:py-32 bg-themeBg">
     <div class="max-w-7xl mx-auto px-6 lg:px-12">
         <div class="text-center max-w-4xl mx-auto mb-16 reveal">
             <span class="inline-flex items-center gap-2 text-gold uppercase tracking-[0.2em] text-xs font-semibold mb-4">
@@ -7,16 +7,16 @@
             <h1 class="font-serif text-4xl md:text-6xl font-semibold mb-6 text-themeText">Nepal Taxation Rules.</h1>
             <p class="text-themeMuted font-light text-lg mb-8">Personal income tax, corporate rates, deductions, and filing highlights for FY 2083/84 (effective Shrawan 1, 2083 / July 17, 2026).</p>
 
-            <div class="bg-navy border-l-4 border-gold p-6 rounded text-left shadow-lg">
+            <div class="bg-themeSurface border-l-4 border-gold p-6 rounded text-left shadow-lg">
                 <h2 class="text-gold font-serif text-lg mb-2 flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i> Compliance disclaimer</h2>
-                <p class="text-[#9CA3AF] text-sm leading-relaxed m-0">Based on Finance Act 2083 (FY 2083/84). Please consult Ugratara Advisors or verify with <a href="https://ird.gov.np" target="_blank" rel="noopener noreferrer" class="text-white hover:text-gold underline">ird.gov.np</a> before final filing.</p>
+                <p class="text-themeMuted text-sm leading-relaxed m-0">Based on Finance Act 2083 (FY 2083/84). Please consult Ugratara Advisors or verify with <a href="https://ird.gov.np" target="_blank" rel="noopener noreferrer" class="text-themeText hover:text-gold underline">ird.gov.np</a> before final filing.</p>
             </div>
         </div>
 
         <section class="max-w-5xl mx-auto mb-16 reveal" aria-labelledby="tax-answer-title">
             <h2 id="tax-answer-title" class="sr-only">FY 2083/84 tax summary</h2>
             <p class="tax-answer-first text-themeText leading-relaxed mb-6">FY 2083/84 individual income tax applies a unified progressive schedule: 1% Social Security Tax on the first NPR 10,00,000 (waived when eligible), then 10%, 20%, 27%, and 29%. Eligible deductions and sector-specific business rates may change liability; monthly salary TDS is due within 25 days of Nepali month-end. Verify claims with IRD before filing.</p>
-            <div class="overflow-x-auto border border-themeBorder rounded-lg">
+            <div class="tax-table-scroll border border-themeBorder rounded-lg" role="region" aria-label="FY 2083/84 tax summary table" tabindex="0">
                 <table class="tax-summary-table w-full text-left border-collapse">
                     <caption class="sr-only">FY 2083/84 Nepal income and corporate tax reference</caption>
                     <thead>
@@ -33,6 +33,7 @@
                     </tbody>
                 </table>
             </div>
+            <p class="tax-scroll-hint" aria-hidden="true">Swipe horizontally to view the full table.</p>
         </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal">
@@ -55,8 +56,8 @@
                 <section id="corporate" class="scroll-mt-32">
                     <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Corporate Income Tax</h2>
                     <p>The standard rate is 25%. Higher rates or statutory concessions may apply to particular sectors and qualifying activities; confirm the applicable category before filing.</p>
-                    <div class="overflow-x-auto mt-6">
-                        <table class="w-full text-left border-collapse">
+                    <div class="tax-table-scroll mt-6" role="region" aria-label="Corporate income tax rates table" tabindex="0">
+                        <table class="tax-guide-table">
                             <thead><tr class="bg-themeSurface border-b border-gold text-themeText"><th class="p-4 font-serif font-semibold">Entity / Sector</th><th class="p-4 font-serif font-semibold">Reference rate</th></tr></thead>
                             <tbody class="text-themeMuted text-sm">
                                 <tr class="border-b border-themeBorder"><td class="p-4">Standard business</td><td class="p-4 font-semibold text-themeText">25%</td></tr>
@@ -67,6 +68,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <p class="tax-scroll-hint" aria-hidden="true">Swipe horizontally to view the full table.</p>
                     <div class="bg-themeSurface border border-themeBorder rounded p-6 mt-6">
                         <h3 class="font-serif text-xl text-gold mt-0">Startup exemption</h3>
                         <p class="mb-0">A startup business prescribed by IRD, based on innovative knowledge, skills, technology, or methods and with annual turnover not exceeding NPR 10 crore, may qualify for a 100% income-tax exemption for its first five years from commencement of transactions. The exemption is conditional; annual return and other applicable filing obligations continue.</p>
@@ -76,8 +78,8 @@
                 <section id="individual" class="scroll-mt-32">
                     <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Unified Individual Income Tax (FY 2083/84)</h2>
                     <p>FY 2083/84 uses a unified schedule rather than separate single and married tables. Rates apply progressively to taxable income.</p>
-                    <div class="overflow-x-auto mt-6">
-                        <table class="w-full text-left border-collapse">
+                    <div class="tax-table-scroll mt-6" role="region" aria-label="FY 2083/84 individual income tax slabs table" tabindex="0">
+                        <table class="tax-guide-table">
                             <thead><tr class="bg-themeSurface border-b border-gold text-themeText"><th class="p-4 font-serif font-semibold">Taxable income band</th><th class="p-4 font-serif font-semibold">Rate</th></tr></thead>
                             <tbody class="text-themeMuted text-sm">
                                 <tr class="border-b border-themeBorder"><td class="p-4">First NPR 10,00,000</td><td class="p-4 font-semibold text-themeText">1% Social Security Tax</td></tr>
@@ -88,13 +90,14 @@
                             </tbody>
                         </table>
                     </div>
+                    <p class="tax-scroll-hint" aria-hidden="true">Swipe horizontally to view the full table.</p>
                     <p class="text-sm">The 1% Social Security Tax is waived for eligible SSF contributors, sole proprietors, and pensioners. The top marginal rate is 29%, down from 39% under the cited FY 2082/83 schedule.</p>
                 </section>
 
                 <section id="deductions" class="scroll-mt-32">
                     <h2 class="font-serif text-3xl font-semibold text-themeText border-b-2 border-gold pb-2 inline-block">Allowable Deductions &amp; Rebates</h2>
-                    <div class="overflow-x-auto mt-6">
-                        <table class="w-full text-left border-collapse">
+                    <div class="tax-table-scroll mt-6" role="region" aria-label="FY 2083/84 allowable deductions table" tabindex="0">
+                        <table class="tax-guide-table">
                             <thead><tr class="bg-themeSurface border-b border-gold text-themeText"><th class="p-4 font-serif font-semibold">Category</th><th class="p-4 font-serif font-semibold">FY 2083/84 limit / treatment</th></tr></thead>
                             <tbody class="text-themeMuted text-sm">
                                 <tr class="border-b border-themeBorder"><td class="p-4">Retirement fund (SSF, EPF, CIT)</td><td class="p-4">Lower of actual eligible contribution, NPR 5,00,000, or one-third of assessable income</td></tr>
@@ -107,6 +110,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <p class="tax-scroll-hint" aria-hidden="true">Swipe horizontally to view the full table.</p>
                     <p class="text-sm">Deductions and rebates are subject to statutory eligibility, documentation, and applicable limits.</p>
                 </section>
 
@@ -125,7 +129,7 @@
                                 </select>
                             </label>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="tax-calculator-options grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                             <label class="flex items-start gap-3 text-sm text-themeMuted">
                                 <input id="social-security-exempt" name="social-security-exempt" type="checkbox" class="mt-1 accent-gold">
                                 <span><strong class="text-themeText">SSF / 1% Social Security Tax exemption</strong><br>Apply the base-tier waiver if eligible (including applicable sole proprietors or pensioners).</span>
@@ -174,7 +178,7 @@
                                 </select>
                             </label>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="tax-calculator-options grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                             <label class="flex items-start gap-3 text-sm text-themeMuted">
                                 <input id="current-ssf-exempt" type="checkbox" class="mt-1 accent-gold">
                                 <span><strong class="text-themeText">Eligible 1% Social Security Tax waiver</strong><br>Use only when the taxpayer meets the applicable exemption conditions.</span>

@@ -15,12 +15,10 @@ jobs:
     - name: Set up Node.js for site verification
       uses: actions/setup-node@v4
       with:
-        node-version: 20
-      continue-on-error: true
+        node-version: 24
 
     - name: Verify site fragments and JavaScript syntax
       run: npm test
-      continue-on-error: true
     
     - name: 🔄 Trigger cPanel Server Restart
       run: |

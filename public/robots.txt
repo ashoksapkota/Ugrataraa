@@ -4,4 +4,15 @@ Disallow: /api/
 Disallow: /components/
 Disallow: /hari-sapkota
 
+User-agent: Googlebot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /components/
+Disallow: /hari-sapkota
+
 Sitemap: https://www.ugrataraadvisors.com.np/sitemap.xml

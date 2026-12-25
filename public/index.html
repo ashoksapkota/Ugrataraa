@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="/assets/logo-full.png">
+    <link rel="icon" type="image/png" href="/assets/logo-full.png" sizes="any">
     <title>Ugratara Advisors | Premium Tax Consultant & Accounting Firm in Nepal</title>
     <meta name="description" content="Ugratara Advisors is Nepal's premier corporate advisory firm specializing in tax consultancy, audit, business registration, and FDI advisory services.">
     <meta name="keywords" content="tax consultant Nepal, accounting firm Kathmandu, business registration Nepal, FDI advisory Nepal, Ugratara Advisors">
@@ -21,6 +21,15 @@
                     "url": "https://www.ugrataraadvisors.com.np/",
                     "email": "info@ugrataraadvisors.com.np",
                     "logo": "https://www.ugrataraadvisors.com.np/assets/logo-full.png",
+                    "telephone": "+9779801038016",
+                    "address": {
+                        "@type": "PostalAddress",
+                        "streetAddress": "Kathmandu-29, Anamnagar",
+                        "addressLocality": "Kathmandu",
+                        "addressRegion": "Bagmati Province",
+                        "postalCode": "44600",
+                        "addressCountry": "NP"
+                    },
                     "areaServed": {
                         "@type": "Country",
                         "name": "Nepal"
@@ -40,6 +49,7 @@
                         "@id": "https://www.ugrataraadvisors.com.np/#organization"
                     },
                     "email": "info@ugrataraadvisors.com.np",
+                    "telephone": "+9779801038016",
                     "areaServed": "Nepal",
                     "serviceType": [
                         "Tax advisory",
@@ -48,8 +58,32 @@
                         "Company registration",
                         "Financial advisory"
                     ]
+                },
+                {
+                    "@type": "WebSite",
+                    "@id": "https://www.ugrataraadvisors.com.np/#website",
+                    "name": "Ugratara Advisors",
+                    "url": "https://www.ugrataraadvisors.com.np/",
+                    "publisher": {
+                        "@id": "https://www.ugrataraadvisors.com.np/#organization"
+                    },
+                    "inLanguage": "en"
                 }
             ]
+        }
+    </script>
+    <script type="application/ld+json" id="route-webpage-schema">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": "https://www.ugrataraadvisors.com.np/#webpage",
+            "name": "Ugratara Advisors | Premium Tax Consultant & Accounting Firm in Nepal",
+            "description": "Ugratara Advisors is Nepal's premier corporate advisory firm specializing in tax consultancy, audit, business registration, and FDI advisory services.",
+            "url": "https://www.ugrataraadvisors.com.np/",
+            "isPartOf": {
+                "@id": "https://www.ugrataraadvisors.com.np/#website"
+            },
+            "inLanguage": "en"
         }
     </script>
 
@@ -60,11 +94,13 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_NP">
     <meta property="og:site_name" content="Ugratara Advisors">
+    <meta property="og:updated_time" content="2026-12-25">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Ugratara Advisors | Premium Tax Consultant & Accounting Firm in Nepal">
     <meta name="twitter:description" content="Nepal's premier corporate advisory firm specializing in tax consultancy, audit, business registration, and FDI advisory services.">
     <meta name="twitter:image" content="https://www.ugrataraadvisors.com.np/assets/logo-full.png">
+    <meta name="twitter:url" content="https://www.ugrataraadvisors.com.np/">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,8 +120,8 @@
                         themeText: 'var(--text)',
                         themeMuted: 'var(--text-muted)', 
                         themeBorder: 'var(--border)',
-                        navy: '#0D1B2A', 
-                        gold: { DEFAULT: '#C6A84A', hover: '#E2C76D' }
+                        navy: 'var(--navy)',
+                        gold: { DEFAULT: 'var(--gold-current)', hover: 'var(--gold-hover)' }
                     },
                     fontFamily: { 
                         sans: ['Inter', 'sans-serif'], 
@@ -122,7 +158,6 @@
 
     <div id="nav-placeholder"></div>
     <div id="news-ticker-wrap" class="ticker-wrap" role="region" aria-label="Financial, regulatory, and firm news">
-        <span class="ticker-label">Market &amp; Regulatory</span>
         <div class="ticker-viewport">
             <div id="news-ticker-content" class="ticker" aria-live="off"></div>
         </div>

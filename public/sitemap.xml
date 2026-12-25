@@ -7,6 +7,8 @@
   <url><loc>https://www.ugrataraadvisors.com.np/taxation</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/faq</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/intelligence</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/ai-assistant</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/privacy-terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/article-detail-income-tax-guide</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/article-detail-vat-reg-process</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/article-detail-annual-tax-returns</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -17,5 +19,19 @@
   <url><loc>https://www.ugrataraadvisors.com.np/article-detail-company-reg</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/article-detail-audit-reqs</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/article-detail-accounting-records</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-tax-advisory</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-tax-compliance</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-accounting</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-audit</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-fin-statements</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-business-reg</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-pan-vat-reg</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-internal-control</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-fin-strategy</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-investment</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-payroll</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-due-diligence</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-ngo-compliance</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.ugrataraadvisors.com.np/service-detail-tax-dispute</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.ugrataraadvisors.com.np/contact</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
 </urlset>

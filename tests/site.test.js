@@ -90,6 +90,8 @@ test('site-wide motion has a reduced-motion path and preserved SPA routing', () 
     assert.match(app, /fetch\(`\/pages\/\$\{baseRoute\}\.html`\)/);
     assert.match(app, /function updateScrollMotion/);
     assert.match(app, /function initProcessSteps/);
+    assert.match(app, /function revealVisibleContent/);
+    assert.match(app, /pendingRevealTargets/);
     assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
     assert.match(index, /id="scroll-progress"/);
 });
@@ -166,8 +168,14 @@ test('tax page presents the current schedule, deductions, disclaimer, TDS deadli
     assert.match(page, /id="legacy-marital-status"[^>]*class="tax-form-control/);
     assert.match(css, /\.tax-form-control\s*\{[^}]*color-scheme: light;/s);
     assert.match(css, /\.dark \.tax-form-control\s*\{[^}]*color-scheme: dark;/s);
-    assert.match(app, /initTaxCalculator\(appRoot\)/);
-    assert.match(app, /initFY2083Calculator\(appRoot\)/);
+    assert.match(app, /initTaxCalculator\(appRoot, taxCalculator\)/);
+    assert.match(app, /initFY2083Calculator\(appRoot, taxCalculator\)/);
+    assert.equal((page.match(/class="tax-table-scroll/g) || []).length, 4);
+    assert.equal((page.match(/class="tax-scroll-hint"/g) || []).length, 4);
+    assert.match(page, /aria-label="FY 2083\/84 individual income tax slabs table" tabindex="0"/);
+    assert.match(css, /\.tax-table-scroll\s*\{[^}]*overflow-x: auto/s);
+    assert.match(css, /\.tax-page button,[\s\S]*min-height: 2\.75rem/);
+    assert.doesNotMatch(page, /text-\[#9CA3AF\]|text-white/);
 });
 
 test('shared financial news ticker restores the RSS feed and respects reduced motion', () => {
@@ -178,13 +186,17 @@ test('shared financial news ticker restores the RSS feed and respects reduced mo
     const server = read('server.js');
 
     assert.ok(index.indexOf('id="news-ticker-wrap"') < index.indexOf('id="app-root"'));
-    assert.match(index, /Market &amp; Regulatory/);
+    assert.doesNotMatch(index, /Market &amp; Regulatory|ticker-label/);
+    assert.doesNotMatch(css, /\.ticker-label/);
     assert.match(app, /async function loadNewsTicker\(\)/);
     assert.match(app, /fetch\('\/api\/news'\)/);
     assert.match(app, /noopener noreferrer/);
     assert.match(server, /Inland Revenue Department/);
     assert.match(server, /Office of Company Registrar/);
     assert.match(server, /Nepal Rastra Bank/);
+    assert.match(server, /No relevant financial or regulatory articles found in feed/);
+    assert.match(server, /const title = \(item\.title \|\| ''\)\.split\(' - '\)\[0\]/);
+    assert.match(server, /relevantNews\.slice\(0, 10\)/);
     assert.match(server, /encodeURIComponent\(query\)/);
     assert.match(index, /class="ticker-spacer"/);
     assert.doesNotMatch(home, /news-ticker-wrap/);
@@ -230,11 +242,66 @@ test('site and route schemas plus llms.txt omit Hari’s unlisted route', () => 
     const graph = JSON.parse(siteSchema[1]);
     assert.ok(graph['@graph'].some(item => item['@type'] === 'Organization'));
     assert.ok(graph['@graph'].some(item => item['@type'] === 'AccountingService' && item.areaServed === 'Nepal'));
+    assert.ok(graph['@graph'].some(item => item['@type'] === 'WebSite'));
+    assert.match(index, /id="route-webpage-schema"/);
     assert.match(app, /function installRouteStructuredData/);
+    assert.match(app, /'@type': 'WebPage'/);
     assert.match(app, /'@type': 'Person'/);
     assert.match(app, /'@type': 'FAQPage'/);
     assert.match(app, /'@type': 'Article'/);
-    assert.match(app, /dateModified: '2026-12-24'/);
+    assert.match(app, /dateModified: '2026-12-25'/);
     assert.doesNotMatch(llms, /hari-sapkota|Hari Sapkota/i);
     assert.doesNotMatch(sitemap, /hari-sapkota|Hari Sapkota/i);
+});
+
+test('mobile tax tables, theme tokens, route metadata, crawlers, and static caching are covered', () => {
+    const app = read('public/js/app.js');
+    const css = read('public/css/style.css');
+    const index = read('public/index.html');
+    const robots = read('public/robots.txt');
+    const sitemap = read('public/sitemap.xml');
+    const server = read('server.js');
+    const cache = read('public/.htaccess');
+    const services = read('public/pages/services.html');
+    const serviceAnswer = services.match(/class="tax-answer-first[^"]*">([^<]+)<\/p>/)?.[1] || '';
+    const taxGuides = app.match(/const taxGuideMetadata = \{([\s\S]*?)\n\};/)?.[1] || '';
+    const taxGuideSummaries = [...taxGuides.matchAll(/summary: '([^']+)'/g)].map(([, summary]) => summary);
+
+    assert.ok(serviceAnswer.trim().split(/\s+/).length >= 40 && serviceAnswer.trim().split(/\s+/).length <= 60);
+    assert.ok(taxGuideSummaries.length > 0);
+    assert.ok(taxGuideSummaries.every(summary => summary.trim().split(/\s+/).length >= 40 && summary.trim().split(/\s+/).length <= 60));
+    assert.equal((taxGuides.match(/rows: \[/g) || []).length, taxGuideSummaries.length);
+    for (const token of ['--navy:', '--royal-blue:', '--gold-current:', '--gold-hover:', '--on-navy:', '--danger:']) {
+        assert.ok(css.includes(token), `Missing theme token ${token}`);
+    }
+    assert.match(css, /\.dark\s*\{[^}]*--surface: #1B263B/s);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.match(css, /animation: ticker-scroll 58s linear infinite/);
+    assert.match(app, /await import\('\.\/ai\.js'\)/);
+    assert.match(app, /await import\('\.\/tax-calculator\.mjs'\)/);
+    assert.match(app, /function updateRouteMetadata/);
+    assert.match(app, /meta\[name="description"\]/);
+    assert.match(app, /meta\[property="og:description"\]/);
+    assert.match(server, /function servePage/);
+    assert.match(server, /function routeStructuredData/);
+    assert.match(server, /route-webpage-schema/);
+    assert.match(server, /dateModified: '2026-12-25'/);
+    assert.match(server, /'@type': 'FAQPage'/);
+    assert.match(server, /'@type': 'Person'/);
+    const serviceFAQs = server.match(/const serviceFAQs = \[([\s\S]*?)\n\];/)?.[1] || '';
+    const taxFAQs = server.match(/const taxFAQs = \[([\s\S]*?)\n\];/)?.[1] || '';
+    assert.equal((serviceFAQs.match(/^\s*\[/gm) || []).length, 6);
+    assert.equal((taxFAQs.match(/^\s*\[/gm) || []).length, 8);
+    assert.match(server, /X-Robots-Tag', 'noindex, nofollow'/);
+    assert.match(index, /"telephone": "\+9779801038016"/);
+
+    for (const crawler of ['Googlebot', 'GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended']) {
+        assert.match(robots, new RegExp(`User-agent: ${crawler}`));
+    }
+    assert.match(robots, /Disallow: \/hari-sapkota/);
+    for (const route of ['ai-assistant', 'privacy-terms', 'service-detail-tax-advisory', 'service-detail-tax-dispute']) {
+        assert.ok(sitemap.includes(`/${route}</loc>`), `Sitemap missing /${route}`);
+    }
+    assert.match(cache, /max-age=604800, must-revalidate/);
+    assert.match(cache, /max-age=300, must-revalidate/);
 });

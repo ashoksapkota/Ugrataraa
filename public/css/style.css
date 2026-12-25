@@ -2,13 +2,20 @@
     /* ========================================== */
     /* PREMIUM LIGHT MODE: "Alabaster & Brass"    */
     /* ========================================== */
-    --bg: #FAF9F6; /* Warm, expensive off-white (like luxury paper) */
-    --surface: #FFFFFF; /* Crisp pure white for floating cards */
-    --text: #1C2431; /* Deep charcoal ink (better contrast than black) */
-    --text-muted: #647082; /* Sophisticated slate */
-    --border: rgba(158, 126, 56, 0.2); /* Faint antique brass border */
-    --nav-bg: rgba(250, 249, 246, 0.85);
-    --gold-current: #9E7E38; /* Richer, darker gold for Light Mode contrast */
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --text: #1C2431;
+    --text-muted: #596579;
+    --border: rgba(130, 101, 34, 0.22);
+    --nav-bg: rgba(250, 249, 246, 0.94);
+    --navy: #0D1B2A;
+    --royal-blue: #3566D6;
+    --gold-current: #806522;
+    --gold-hover: #6D541C;
+    --on-accent: #FFFFFF;
+    --on-navy: #F8F9FA;
+    --ticker-muted: rgba(248, 249, 250, 0.76);
+    --danger: #B42318;
     --glass-shadow: 0 20px 40px -10px rgba(28, 36, 49, 0.06); /* Soft, diffused luxury shadow */
 }
 
@@ -17,28 +24,22 @@
     /* PREMIUM DARK MODE: "Midnight Slate"        */
     /* ========================================== */
     --bg: #0D1B2A;
-    --surface: rgba(27, 38, 59, 0.7);
+    --surface: #1B263B;
     --text: #F8F9FA;
-    --text-muted: #9CA3AF;
+    --text-muted: #B7C0CD;
     --border: rgba(198, 168, 74, 0.15);
     --nav-bg: rgba(13, 27, 42, 0.85);
     --gold-current: #C6A84A;
+    --gold-hover: #E2C76D;
+    --on-accent: #0B1622;
+    --ticker-muted: rgba(248, 249, 250, 0.76);
+    --danger: #FCA5A5;
     --glass-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
 }
 
 /* ========================================== */
 /* ANIMATIVE "LIQUID" THEME TRANSITIONS       */
 /* ========================================== */
-
-/* 1. Global smooth morph for all background and text colors */
-*, *::before, *::after {
-    transition: background-color 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                fill 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                stroke 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 body, html {
     scroll-behavior: smooth;
@@ -71,7 +72,7 @@ body::before {
 
 ::selection {
     background: var(--gold-current);
-    color: #FAF9F6;
+    color: var(--on-accent);
 }
 
 /* ========================================== */
@@ -79,20 +80,15 @@ body::before {
 /* ========================================== */
 .service-card, .faq-item, .bg-themeSurface {
     background-color: var(--surface);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border);
     box-shadow: var(--glass-shadow);
-    /* Animative breath on hover */
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
-                box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.5s ease;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .service-card:hover {
     transform: translateY(-8px) scale(1.02);
     border-color: var(--gold-current);
-    box-shadow: 0 25px 50px -12px rgba(158, 126, 56, 0.15); /* Golden glow on hover */
+    box-shadow: 0 25px 50px -12px rgba(130, 101, 34, 0.15);
 }
 
 .nav-scrolled {
@@ -113,7 +109,7 @@ body::before {
 .nav-scrolled {
     background-color: var(--nav-bg);
     backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(198, 168, 74, 0.2);
+    border-bottom: 1px solid var(--border);
 }
 
 .btn-gold-fill {
@@ -142,7 +138,7 @@ body::before {
 
 .btn-gold-fill:hover,
 .btn-gold-fill:focus {
-    color: #0B1622;
+    color: var(--on-accent);
 }
 
 .btn-gold-fill:hover::before,
@@ -153,7 +149,7 @@ body::before {
 
 .btn-solid-gold {
     background-color: var(--gold-current);
-    color: #0B1622;
+    color: var(--on-accent);
     border: 1px solid var(--gold-current);
     transition: all 0.3s ease;
     outline: none;
@@ -169,7 +165,7 @@ body::before {
 .service-card {
     background-color: var(--surface);
     border: 1px solid var(--border);
-    transition: all 0.4s ease;
+    transition: transform 0.4s ease;
 }
 
 .service-card:hover {
@@ -367,13 +363,13 @@ body::before {
     z-index: 39;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0;
     width: 100%;
     height: 44px;
     padding: 0 1rem;
     overflow: hidden;
     box-sizing: border-box;
-    background: linear-gradient(100deg, #0D1B2A 0%, #142e52 52%, #0D1B2A 100%);
+    background: linear-gradient(100deg, var(--navy) 0%, #142e52 52%, var(--navy) 100%);
     border-bottom: 1px solid rgba(198, 168, 74, 0.58);
     box-shadow: 0 8px 24px rgba(13, 27, 42, 0.14);
 }
@@ -382,20 +378,6 @@ body::before {
     flex: 0 0 auto;
     width: 100%;
     height: calc(var(--site-nav-height) + 44px);
-}
-
-.ticker-label {
-    flex: 0 0 auto;
-    padding: 0.32rem 0.62rem;
-    border: 1px solid rgba(226, 199, 109, 0.65);
-    border-radius: 999px;
-    color: #E2C76D;
-    background: rgba(198, 168, 74, 0.12);
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    text-transform: uppercase;
 }
 
 .ticker-viewport {
@@ -424,7 +406,7 @@ body::before {
     position: relative;
     flex: 0 0 auto;
     padding-left: 0.9rem;
-    color: #F3F4F6;
+    color: var(--on-navy);
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.025em;
@@ -445,18 +427,18 @@ body::before {
 
 .ticker-date,
 .ticker-source {
-    color: rgba(243, 244, 246, 0.62);
+    color: var(--ticker-muted);
     font-size: 0.64rem;
 }
 
 .ticker-link {
-    color: #F3F4F6;
+    color: var(--on-navy);
     text-decoration: none;
 }
 
 .ticker-link:hover,
 .ticker-link:focus-visible {
-    color: #E2C76D;
+    color: var(--gold-hover);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -478,18 +460,12 @@ body::before {
 
 @media (max-width: 480px) {
     .ticker-wrap {
-        gap: 0.5rem;
         height: 42px;
         padding: 0 0.65rem;
     }
 
     .ticker-spacer {
         height: calc(var(--site-nav-height) + 42px);
-    }
-
-    .ticker-label {
-        padding: 0.3rem 0.48rem;
-        font-size: 0.52rem;
     }
 
     .ticker-group {
@@ -576,7 +552,7 @@ body::before {
     pointer-events: none;
     transform: scaleX(0);
     transform-origin: left center;
-    background: linear-gradient(90deg, #3566d6, var(--gold-current));
+    background: linear-gradient(90deg, var(--royal-blue), var(--gold-current));
     will-change: transform;
 }
 
@@ -609,7 +585,7 @@ body::before {
     overflow: hidden;
     border: 1px solid rgba(198, 168, 74, 0.42);
     border-radius: 0.9rem;
-    background: radial-gradient(ellipse at 50% 35%, rgba(53, 102, 214, 0.28), transparent 68%), #0D1B2A;
+    background: radial-gradient(ellipse at 50% 35%, rgba(53, 102, 214, 0.28), transparent 68%), var(--navy);
     box-shadow: 0 0 0 1px rgba(198, 168, 74, 0.12), 0 18px 48px rgba(13, 27, 42, 0.28);
 }
 
@@ -622,7 +598,7 @@ body::before {
     inset: 0;
     display: grid;
     place-items: center;
-    color: #E2C76D;
+    color: var(--gold-hover);
     font-family: 'Playfair Display', serif;
     font-size: clamp(2.5rem, 8vw, 4.5rem);
     font-weight: 600;
@@ -715,7 +691,7 @@ body::before {
     box-shadow: var(--glass-shadow);
 }
 
-.motion-ready .reveal {
+.motion-ready .reveal.reveal-pending {
     opacity: 0;
     transform: translate3d(0, 22px, 0);
     transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1177,6 +1153,41 @@ body::before {
     line-height: 1.8;
 }
 
+.tax-table-scroll {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: var(--gold-current) var(--surface);
+    scrollbar-width: thin;
+}
+
+.tax-table-scroll:focus-visible {
+    outline: 2px solid var(--gold-current);
+    outline-offset: 3px;
+}
+
+.tax-table-scroll::-webkit-scrollbar {
+    height: 0.5rem;
+}
+
+.tax-table-scroll::-webkit-scrollbar-track {
+    background: var(--surface);
+}
+
+.tax-table-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--gold-current);
+}
+
+.tax-scroll-hint {
+    display: none;
+    margin: 0.35rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+}
+
 .tax-guide-table-wrap {
     margin: 1.25rem 0 2rem;
     border: 1px solid var(--border);
@@ -1237,9 +1248,26 @@ body::before {
     background-color: var(--surface);
 }
 
+.tax-calculator-options label {
+    min-height: 2.75rem;
+    padding-block: 0.35rem;
+}
+
+.tax-calculator-options input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 1.25rem;
+}
+
+.tax-page button,
+.tax-page input:not([type="checkbox"]),
+.tax-page select {
+    min-height: 2.75rem;
+}
+
 .ai-error {
     border-color: rgba(239, 68, 68, 0.45);
-    color: #fca5a5;
+    color: var(--danger);
 }
 
 .ai-disclaimer,
@@ -1252,6 +1280,23 @@ body::before {
 }
 
 @media (max-width: 767px) {
+    .tax-scroll-hint {
+        display: block;
+    }
+
+    .tax-page .prose,
+    .tax-page .lg\:col-span-2 {
+        min-width: 0;
+    }
+
+    .tax-page .grid {
+        min-width: 0;
+    }
+
+    .tax-calculator-options {
+        gap: 0.75rem;
+    }
+
     .ai-chat-card {
         height: min(76dvh, 50rem);
         min-height: min(27rem, calc(100dvh - 8rem));

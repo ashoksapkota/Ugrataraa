@@ -1,8 +1,8 @@
 import { db } from './db.js';
-import { setupAIFeatures } from './ai.js';
-import { calculateAllowableDeductions, calculateIncomeTax } from './tax-calculator.mjs';
 
 let observer;
+let revealFallbackTimeout;
+let pendingRevealTargets = new Set();
 let countObserver;
 let processObserver;
 let scrollMotionScheduled = false;
@@ -162,6 +162,60 @@ for (const article of db.articles) {
     article.content = guide.content || article.content;
 }
 
+const siteUrl = 'https://www.ugrataraadvisors.com.np';
+const routeSEO = {
+    home: ['Ugratara Advisors | Tax, Audit & Financial Advisory in Nepal', 'Tax, audit, accounting, company compliance, and financial advisory services for businesses in Nepal.'],
+    about: ['About Ugratara Advisors | Nepal Advisory Firm', 'Meet Ugratara Advisors, a Nepal-based firm supporting businesses with tax, audit, accounting, and corporate compliance.'],
+    'hari-sapkota': ['Hari Sapkota | Ugratara Advisors', 'Hari Sapkota, Principal Investigator at Ugratara Advisors, supports financial systems, tax technology, data security, and SME digital transformation.'],
+    services: ['Tax, Audit & Advisory Services in Nepal | Ugratara', 'Explore Ugratara Advisors services for Nepal businesses, including tax advisory, audit, accounting, registration, and financial planning.'],
+    methodology: ['Our Advisory Methodology | Ugratara Advisors', 'Learn how Ugratara Advisors assesses risk, plans tax and compliance work, executes engagements, and supports Nepal businesses.'],
+    taxation: ['Nepal Tax Rules FY 2083/84 | Ugratara Advisors', 'FY 2083/84 Nepal income-tax slabs, corporate rates, deductions, tax estimates, VAT, and TDS guidance. Verify eligibility and rules with IRD.'],
+    faq: ['Nepal Tax & Compliance FAQs | Ugratara Advisors', 'Answers to common questions about Nepal tax, VAT, TDS, company compliance, and Ugratara advisory services.'],
+    contact: ['Contact Ugratara Advisors | Nepal', 'Contact Ugratara Advisors in Nepal for tax, audit, accounting, and corporate compliance enquiries.'],
+    intelligence: ['Nepal Tax & Business Guides | Ugratara Advisors', 'Browse practical Nepal guides on tax, VAT, compliance, accounting, and business operations.'],
+    'ai-assistant': ['Nepal Compliance Assistant | Ugratara Advisors', 'Ask the Ugratara informational assistant about Nepal tax and compliance. Verify guidance with IRD or a qualified adviser.'],
+    'privacy-terms': ['Privacy Policy & Terms | Ugratara Advisors', 'Read Ugratara Advisors website privacy practices and terms of use.'],
+    'service-detail': ['Advisory Service | Ugratara Advisors', 'Details about a Ugratara Advisors tax, audit, accounting, or business advisory service.'],
+    'article-detail': ['Nepal Tax & Compliance Guide | Ugratara Advisors', 'Practical information about Nepal tax, filings, and compliance. Confirm current requirements with IRD before acting.']
+};
+
+function updateRouteMetadata(route, baseRoute, paramId) {
+    const article = baseRoute === 'article-detail' ? db.articles.find(item => item.id === paramId) : null;
+    const service = baseRoute === 'service-detail' ? db.services.find(item => item.id === paramId) : null;
+    const [defaultTitle, defaultDescription] = routeSEO[baseRoute] || routeSEO.home;
+    const title = article
+        ? `${article.title} | Ugratara Advisors`
+        : service
+            ? `${service.title} | Ugratara Advisors`
+            : defaultTitle;
+    const description = article?.brief || service?.brief || defaultDescription;
+    const canonicalUrl = new URL(route === 'home' ? '/' : `/${route}`, siteUrl).href;
+    const robots = route === 'hari-sapkota' ? 'noindex, nofollow' : 'index, follow';
+    const setMeta = (selector, attribute, value, name, content) => {
+        let element = document.head.querySelector(selector);
+        if (!element) {
+            element = document.createElement('meta');
+            element.setAttribute(name, content);
+            document.head.append(element);
+        }
+        element.setAttribute(attribute, value);
+    };
+
+    document.title = title;
+    setMeta('meta[name="description"]', 'content', description, 'name', 'description');
+    setMeta('meta[name="robots"]', 'content', robots, 'name', 'robots');
+    setMeta('meta[property="og:title"]', 'content', title, 'property', 'og:title');
+    setMeta('meta[property="og:description"]', 'content', description, 'property', 'og:description');
+    setMeta('meta[property="og:type"]', 'content', article ? 'article' : 'website', 'property', 'og:type');
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl, 'property', 'og:url');
+    setMeta('meta[name="twitter:title"]', 'content', title, 'name', 'twitter:title');
+    setMeta('meta[name="twitter:description"]', 'content', description, 'name', 'twitter:description');
+    setMeta('meta[name="twitter:url"]', 'content', canonicalUrl, 'name', 'twitter:url');
+
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = canonicalUrl;
+}
+
 // ==========================================
 // 1. SMART NAVIGATION ROUTER
 // ==========================================
@@ -216,41 +270,22 @@ window.navigateTo = async function (route, pushState = true) {
             window.history.pushState({ route: route }, '', urlPath);
         }
 
-        // Update SEO Titles
-        const titles = {
-            'home': 'Ugratara Advisors',
-            'about': 'About Us | Ugratara',
-            'hari-sapkota': 'Hari Sapkota | Ugratara',
-            'services': 'Services | Ugratara',
-            'methodology': 'Our Methodology | Ugratara',
-            'taxation': 'Tax Rules | Ugratara',
-            'faq': 'Knowledge Base | Ugratara',
-            'contact': 'Contact | Ugratara',
-            'intelligence': 'Financial Insights | Ugratara',
-            'ai-assistant': 'AI Tax Assistant | Ugratara',
-            'privacy-terms': 'Privacy & Terms | Ugratara',
-            'service-detail': 'Service Details | Ugratara',
-            'article-detail': 'Financial Insights | Ugratara'
-        };
-        document.title = titles[baseRoute] || 'Ugratara Advisors';
-        const robotsMeta = document.querySelector('meta[name="robots"]');
-        if (robotsMeta) robotsMeta.content = route === 'hari-sapkota' ? 'noindex, nofollow' : 'index, follow';
-        const canonicalUrl = new URL(route === 'home' ? '/' : `/${route}`, 'https://www.ugrataraadvisors.com.np').href;
-        const canonical = document.querySelector('link[rel="canonical"]');
-        if (canonical) canonical.href = canonicalUrl;
-        const openGraphUrl = document.querySelector('meta[property="og:url"]');
-        if (openGraphUrl) openGraphUrl.content = canonicalUrl;
+        updateRouteMetadata(route, baseRoute, paramId);
 
         // --- AUTOMATICALLY TRIGGER RENDERS BASED ON THE PAGE YOU LOADED ---
         if (baseRoute === 'home') {
             renderHomeGrids();
         }
 
-        if (baseRoute === 'ai-assistant') setupAIFeatures(appRoot, { copyTextToClipboard, showSiteToast });
+        if (baseRoute === 'ai-assistant') {
+            const { setupAIFeatures } = await import('./ai.js');
+            setupAIFeatures(appRoot, { copyTextToClipboard, showSiteToast });
+        }
         if (baseRoute === 'services') renderFullServices();
         if (baseRoute === 'intelligence') renderFullArticles();
         if (baseRoute === 'faq') initFAQ();
-        if (baseRoute === 'taxation') initTaxCalculator(appRoot);
+        const taxCalculator = baseRoute === 'taxation' ? await import('./tax-calculator.mjs') : null;
+        if (taxCalculator) initTaxCalculator(appRoot, taxCalculator);
         if (baseRoute === 'service-detail' && paramId) loadServiceDetail(paramId);
         if (baseRoute === 'article-detail' && paramId) loadArticleDetail(paramId);
 
@@ -258,7 +293,7 @@ window.navigateTo = async function (route, pushState = true) {
         if (baseRoute === 'services') renderPageFAQs(appRoot, 'services-faq', serviceFaqs);
         if (baseRoute === 'taxation') {
             renderPageFAQs(appRoot, 'tax-faq', taxPageFaqs);
-            initFY2083Calculator(appRoot);
+            initFY2083Calculator(appRoot, taxCalculator);
         }
         installRouteStructuredData(route, baseRoute, paramId, appRoot);
 
@@ -302,7 +337,26 @@ function renderPageFAQs(root, targetId, items) {
 
 function installRouteStructuredData(route, baseRoute, paramId, root) {
     document.getElementById('route-structured-data')?.remove();
-    const siteUrl = 'https://www.ugrataraadvisors.com.np';
+    const canonicalUrl = new URL(route === 'home' ? '/' : `/${route}`, siteUrl).href;
+    const webpage = {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        name: document.title,
+        description: document.querySelector('meta[name="description"]')?.content || '',
+        url: canonicalUrl,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        inLanguage: 'en'
+    };
+    let webpageSchema = document.getElementById('route-webpage-schema');
+    if (!webpageSchema) {
+        webpageSchema = document.createElement('script');
+        webpageSchema.id = 'route-webpage-schema';
+        webpageSchema.type = 'application/ld+json';
+        document.head.append(webpageSchema);
+    }
+    webpageSchema.textContent = JSON.stringify(webpage);
+
     let structuredData;
 
     if (baseRoute === 'about') {
@@ -354,7 +408,7 @@ function installRouteStructuredData(route, baseRoute, paramId, root) {
                 '@type': 'Article',
                 headline: article.title,
                 description: article.brief,
-                dateModified: '2026-12-24',
+                dateModified: '2026-12-25',
                 mainEntityOfPage: `${siteUrl}/${route}`,
                 author: {
                     '@type': 'Organization',
@@ -419,10 +473,11 @@ function renderFullArticles() {
 function loadServiceDetail(id) {
     const s = db.services.find(x => x.id === id);
     if (!s) return;
+    const answerFirst = `Ugratara Advisors provides ${s.title.toLowerCase()} support in Nepal. We review the client's activity, records, current requirements, and eligibility, then agree on scope, deliverables, and timelines. Obligations vary by entity and sector, so relevant IRD, OCR, or regulator guidance is checked before recommendations are finalized.`;
     document.getElementById('dynamic-service-content').innerHTML = `
         <div class="flex items-center gap-4 mb-6"><i data-lucide="${s.icon}" class="w-8 h-8 text-gold"></i><span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold">Service Architecture</span></div>
         <h1 class="font-serif text-4xl md:text-5xl font-semibold mb-8 text-themeText">${s.title}</h1>
-        <div class="prose max-w-none"><h3>Executive Overview</h3><p>${s.overview}</p>
+        <div class="prose max-w-none"><p class="tax-answer-first">${answerFirst}</p><h3>Executive Overview</h3><p>${s.overview}</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mt-10"><div><h3>Scope of Work</h3><ul>${s.scope.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Key Deliverables</h3><ul>${s.deliverables.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
         <h3>Implementation Methodology</h3><div class="space-y-4 mt-4 border-l border-gold pl-6">${s.steps.map((x, i) => `<div class="relative"><span class="absolute -left-9 w-6 h-6 bg-navy border border-gold rounded-full flex items-center justify-center text-[10px] text-gold">${i + 1}</span><p class="m-0 text-themeText font-medium">${x}</p></div>`).join('')}</div>
         <div class="bg-themeBg border border-themeBorder p-6 rounded mt-12"><h4 class="text-gold font-serif text-xl mb-2">Why Ugratara?</h4><p class="text-sm m-0">${s.why}</p></div></div>`;
@@ -436,13 +491,14 @@ function loadArticleDetail(id) {
         <div class="tax-guide-meta">
             <span class="tax-updated-badge">Updated for FY 2083/84 (Dec 2026)</span>
             <p class="tax-answer-first">${guide.summary}</p>
-            <div class="ai-table-scroll tax-guide-table-wrap">
+            <div class="ai-table-scroll tax-table-scroll tax-guide-table-wrap" role="region" aria-label="Key FY 2083/84 reference table" tabindex="0">
                 <table class="tax-guide-table">
                     <caption>Key FY 2083/84 reference for ${a.title}</caption>
                     <thead><tr><th scope="col">Topic</th><th scope="col">Current reference</th></tr></thead>
                     <tbody>${guide.rows.map(([topic, value]) => `<tr><th scope="row">${topic}</th><td>${value}</td></tr>`).join('')}</tbody>
                 </table>
             </div>
+            <p class="tax-scroll-hint" aria-hidden="true">Swipe horizontally to view the full table.</p>
         </div>` : `<p class="text-lg font-medium text-themeText border-l-2 border-gold pl-4 mb-8">${a.brief}</p>`;
     document.getElementById('dynamic-article-content').innerHTML = `
         <div class="flex justify-between items-center border-b border-themeBorder pb-6 mb-8"><span class="text-gold uppercase tracking-[0.2em] text-xs font-semibold bg-themeBg px-3 py-1 rounded">${a.category}</span><span class="text-themeMuted text-sm font-light">Reading Time: ${a.time}</span></div>
@@ -450,7 +506,7 @@ function loadArticleDetail(id) {
         <div class="mt-16 bg-navy p-8 rounded border border-gold text-center"><h4 class="text-white font-serif text-2xl mb-4">Need personalized advice?</h4><button onclick="navigateTo('contact')" class="btn-solid-gold px-8 py-3 rounded text-xs uppercase tracking-widest font-semibold interactable">Consult Ugratara Experts</button></div>`;
 }
 
-function initTaxCalculator(root) {
+function initTaxCalculator(root, { calculateIncomeTax }) {
     const form = root.querySelector('#tax-comparison-form');
     const incomeInput = form?.querySelector('#taxable-income');
     const results = form?.querySelector('#tax-comparison-results');
@@ -494,7 +550,7 @@ function initTaxCalculator(root) {
     form.addEventListener('change', updateComparison);
 }
 
-function initFY2083Calculator(root) {
+function initFY2083Calculator(root, { calculateAllowableDeductions, calculateIncomeTax }) {
     const form = root.querySelector('#fy-2083-calculator');
     const incomeInput = form?.querySelector('#assessable-income');
     const results = form?.querySelector('#fy-2083-results');
@@ -859,24 +915,61 @@ function initProcessSteps(root) {
 
 function initReveals() {
     if (observer) observer.disconnect();
+    clearTimeout(revealFallbackTimeout);
     const reveals = document.querySelectorAll('.reveal');
-    reveals.forEach(el => el.classList.remove('active'));
+    reveals.forEach(el => el.classList.remove('active', 'reveal-pending'));
+    pendingRevealTargets = new Set(reveals);
 
     if (reducedMotion.matches || typeof IntersectionObserver === 'undefined') {
         reveals.forEach(el => el.classList.add('active'));
+        pendingRevealTargets.clear();
         return;
     }
 
     observer = new IntersectionObserver((entries, activeObserver) => {
+        if (entries.length) clearTimeout(revealFallbackTimeout);
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('active');
+                entry.target.classList.remove('reveal-pending');
+                pendingRevealTargets.delete(entry.target);
                 activeObserver.unobserve(entry.target);
             }
         });
     }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
-    const activeObserver = observer;
-    requestAnimationFrame(() => reveals.forEach(el => activeObserver.observe(el)));
+    reveals.forEach(element => {
+        const bounds = element.getBoundingClientRect();
+        if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+            element.classList.add('active');
+            pendingRevealTargets.delete(element);
+        } else {
+            element.classList.add('reveal-pending');
+            observer.observe(element);
+        }
+    });
+    if (pendingRevealTargets.size) {
+        revealFallbackTimeout = setTimeout(() => {
+            for (const element of pendingRevealTargets) {
+                element.classList.add('active');
+                element.classList.remove('reveal-pending');
+                observer?.unobserve(element);
+            }
+            pendingRevealTargets.clear();
+        }, 1800);
+    }
+    revealVisibleContent();
+}
+
+function revealVisibleContent() {
+    for (const element of pendingRevealTargets) {
+        const bounds = element.getBoundingClientRect();
+        if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+            element.classList.add('active');
+            element.classList.remove('reveal-pending');
+            observer?.unobserve(element);
+            pendingRevealTargets.delete(element);
+        }
+    }
 }
 
 function updateScrollMotion() {
@@ -888,6 +981,7 @@ function updateScrollMotion() {
         if (progress) progress.style.transform = `scaleX(${scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0})`;
 
         if (!reducedMotion.matches) {
+            revealVisibleContent();
             const hero = document.querySelector('.page-hero');
             if (hero) hero.style.setProperty('--hero-shift', `${Math.min(window.scrollY * 0.12, 56)}px`);
         }
