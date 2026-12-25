@@ -5,6 +5,8 @@ let revealFallbackTimeout;
 let pendingRevealTargets = new Set();
 let countObserver;
 let processObserver;
+let processTimeline;
+let pageParallaxTargets = [];
 let scrollMotionScheduled = false;
 let motionInteractionsBound = false;
 let toastTimeout;
@@ -827,6 +829,23 @@ function preparePageMotion(root) {
     const hero = heading && (heading.closest('section') || heading.parentElement);
     if (hero) hero.classList.add('page-hero', 'reveal');
 
+    pageParallaxTargets = [];
+    const topLevelSections = Array.from(root.children).filter(child => child.tagName === 'SECTION');
+    const parallaxSections = topLevelSections.length ? topLevelSections : (hero ? [hero] : []);
+    parallaxSections.forEach((section, index) => {
+        section.classList.add('parallax-section');
+        let layer = section.querySelector(':scope > .page-parallax-layer');
+        if (!layer) {
+            layer = document.createElement('span');
+            layer.classList.add('page-parallax-layer');
+            section.prepend(layer);
+        }
+        const depth = index % 2 === 0 ? 1 : -1;
+        layer.classList.toggle('page-parallax-layer--reverse', depth < 0);
+        layer.setAttribute('aria-hidden', 'true');
+        pageParallaxTargets.push({ section, layer, depth });
+    });
+
     root.querySelectorAll('.grid').forEach(grid => {
         Array.from(grid.children).forEach((item, index) => {
             item.classList.add('motion-stagger');
@@ -835,6 +854,24 @@ function preparePageMotion(root) {
     });
 
     root.querySelectorAll('.btn-solid-gold, .btn-gold-fill').forEach(button => button.classList.add('magnetic-button'));
+    updatePageParallax();
+}
+
+function updatePageParallax() {
+    if (reducedMotion.matches) return;
+    const viewportCenter = window.innerHeight / 2;
+
+    pageParallaxTargets.forEach(({ section, layer, depth }) => {
+        const bounds = section.getBoundingClientRect();
+        if (bounds.bottom < -160 || bounds.top > window.innerHeight + 160) return;
+
+        const sectionCenter = bounds.top + bounds.height / 2;
+        const normalizedDistance = Math.max(-1, Math.min(1, (viewportCenter - sectionCenter) / (window.innerHeight * 0.75)));
+        layer.style.setProperty('--parallax-x', `${depth * 18}px`);
+        layer.style.setProperty('--parallax-y', `${(-normalizedDistance * 28 * depth).toFixed(1)}px`);
+        layer.style.setProperty('--parallax-rotate-x', `${(normalizedDistance * 2.2 * depth).toFixed(2)}deg`);
+        layer.style.setProperty('--parallax-rotate-y', `${(normalizedDistance * 1.8 * depth).toFixed(2)}deg`);
+    });
 }
 
 function initCountUps(root) {
@@ -878,7 +915,23 @@ function initProcessSteps(root) {
     if (processObserver) processObserver.disconnect();
     const steps = Array.from(root.querySelectorAll('[data-process-step]'));
     const controls = Array.from(root.querySelectorAll('[data-process-target]'));
+    processTimeline = null;
     if (!steps.length || !controls.length) return;
+
+    const timeline = root.querySelector('.timeline-line');
+    const markers = steps.map(step => step.querySelector('.process-step-marker'));
+    if (timeline && markers.every(Boolean)) {
+        processTimeline = { timeline, parent: timeline.parentElement, markers };
+        updateProcessTimelineGeometry();
+        steps.forEach(step => {
+            step.addEventListener('transitionend', event => {
+                if (event.propertyName === 'transform') {
+                    updateProcessTimelineGeometry();
+                    updateProcessTimelineProgress();
+                }
+            });
+        });
+    }
 
     const setActiveStep = id => {
         controls.forEach(control => {
@@ -887,8 +940,11 @@ function initProcessSteps(root) {
             control.setAttribute('aria-pressed', String(active));
         });
         steps.forEach(step => step.classList.toggle('is-current', step.id === id));
+        updateProcessTimelineGeometry();
+        updateProcessTimelineProgress();
     };
 
+    setActiveStep(steps[0].id);
     controls.forEach(control => {
         control.addEventListener('click', () => {
             const step = document.getElementById(control.dataset.processTarget);
@@ -899,7 +955,6 @@ function initProcessSteps(root) {
     });
 
     if (reducedMotion.matches || typeof IntersectionObserver === 'undefined') {
-        setActiveStep(steps[0].id);
         return;
     }
 
@@ -911,6 +966,38 @@ function initProcessSteps(root) {
     }, { rootMargin: '-35% 0px -50% 0px', threshold: 0 });
 
     steps.forEach(step => processObserver.observe(step));
+}
+
+function updateProcessTimelineGeometry() {
+    if (!processTimeline) return;
+    const { timeline, parent, markers } = processTimeline;
+    const parentTop = parent.getBoundingClientRect().top;
+    const first = markers[0].getBoundingClientRect();
+    const last = markers[markers.length - 1].getBoundingClientRect();
+    const start = first.top + first.height / 2 - parentTop;
+    const end = last.top + last.height / 2 - parentTop;
+
+    timeline.style.setProperty('--process-line-top', `${Math.max(0, start)}px`);
+    timeline.style.setProperty('--process-line-height', `${Math.max(1, end - start)}px`);
+}
+
+function updateProcessTimelineProgress() {
+    if (!processTimeline) return;
+    const { timeline, markers } = processTimeline;
+    if (!window.matchMedia('(min-width: 768px)').matches) {
+        timeline.style.setProperty('--process-progress', '0');
+        return;
+    }
+
+    const first = markers[0].getBoundingClientRect();
+    const last = markers[markers.length - 1].getBoundingClientRect();
+    const start = first.top + first.height / 2;
+    const end = last.top + last.height / 2;
+    const range = end - start;
+    const progress = range > 0
+        ? (window.innerHeight * 0.45 - start) / range
+        : 0;
+    timeline.style.setProperty('--process-progress', String(Math.max(0, Math.min(1, progress))));
 }
 
 function initReveals() {
@@ -980,10 +1067,15 @@ function updateScrollMotion() {
         const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
         if (progress) progress.style.transform = `scaleX(${scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0})`;
 
+        updateProcessTimelineProgress();
         if (!reducedMotion.matches) {
             revealVisibleContent();
+            updatePageParallax();
             const hero = document.querySelector('.page-hero');
-            if (hero) hero.style.setProperty('--hero-shift', `${Math.min(window.scrollY * 0.12, 56)}px`);
+            if (hero) {
+                const shift = Math.max(-24, Math.min(24, -hero.getBoundingClientRect().top * 0.08));
+                hero.style.setProperty('--hero-shift', `${shift.toFixed(1)}px`);
+            }
         }
 
         scrollMotionScheduled = false;
@@ -1130,7 +1222,10 @@ async function boot() {
         }, { passive: true });
 
         window.addEventListener('scroll', updateScrollMotion, { passive: true });
-        window.addEventListener('resize', updateScrollMotion);
+        window.addEventListener('resize', () => {
+            updateProcessTimelineGeometry();
+            updateScrollMotion();
+        }, { passive: true });
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && document.getElementById('mobile-menu')?.classList.contains('open')) toggleMobileMenu();
         });
