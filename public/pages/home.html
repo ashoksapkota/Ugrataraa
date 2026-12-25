@@ -1,20 +1,47 @@
-<section class="relative min-h-[85vh] flex items-center pb-12 overflow-hidden border-b border-themeBorder">
+<section class="home-hero relative min-h-[68vh] md:min-h-[76vh] flex items-center py-12 md:py-14 overflow-hidden border-b border-themeBorder">
     <div class="absolute inset-0 z-0 pointer-events-none opacity-20 dark:opacity-10" style="background-image: radial-gradient(var(--gold-current) 1px, transparent 1px); background-size: 40px 40px;"></div>
-    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 w-full mt-10 md:mt-0">
-        <div class="max-w-4xl reveal">
-            <div class="flex items-center gap-4 mb-6">
-                <span class="w-8 md:w-12 h-[1px] bg-gold"></span>
-                <span class="text-gold uppercase tracking-[0.2em] text-[10px] md:text-xs font-semibold">Nepal's Authoritative Financial Intelligence Firm</span>
+    <div class="home-hero-glow absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 w-full">
+        <div class="grid md:grid-cols-[1.16fr_0.84fr] items-center gap-8 lg:gap-12">
+            <div class="max-w-3xl reveal">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-8 md:w-12 h-px bg-gold"></span>
+                    <span class="text-gold uppercase tracking-[0.2em] text-[10px] md:text-xs font-semibold">Nepal's Authoritative Financial Intelligence Firm</span>
+                </div>
+                <h1 class="font-serif text-4xl md:text-[3.25rem] lg:text-[4.25rem] leading-[1.08] mb-5 font-semibold text-themeText">
+                    Strategic Tax &amp;<br><span class="text-themeMuted italic font-light">Corporate Structuring.</span>
+                </h1>
+                <p class="text-themeMuted text-base md:text-lg leading-relaxed mb-7 max-w-2xl font-light">
+                    Beyond bookkeeping. We engineer robust financial architecture, guarantee absolute IRD/OCR regulatory compliance, and deliver capital growth strategies for Nepalese enterprises and FDIs.
+                </p>
+                <div class="flex flex-col lg:flex-row gap-3">
+                    <button onclick="navigateTo('contact')" class="btn-solid-gold px-6 py-3.5 rounded text-xs md:text-sm uppercase tracking-widest font-semibold text-center interactable">Consult Senior Partners</button>
+                    <button onclick="navigateTo('ai-assistant')" class="btn-gold-fill px-6 py-3.5 rounded text-xs md:text-sm uppercase tracking-widest font-semibold text-center interactable">Try AI Compliance Assistant</button>
+                </div>
+                <div class="home-hero-proof flex flex-wrap gap-x-5 gap-y-2 mt-6 text-[10px] md:text-xs uppercase tracking-[0.12em] text-themeMuted">
+                    <span><i data-lucide="check" class="w-3.5 h-3.5 text-gold"></i> Tax &amp; Audit</span>
+                    <span><i data-lucide="check" class="w-3.5 h-3.5 text-gold"></i> Corporate Compliance</span>
+                    <span><i data-lucide="check" class="w-3.5 h-3.5 text-gold"></i> Growth Advisory</span>
+                </div>
             </div>
-            <h1 class="font-serif text-4xl md:text-6xl lg:text-[5rem] leading-[1.1] mb-8 font-semibold text-themeText">
-                Strategic Tax & <br/><span class="text-themeMuted italic font-light">Corporate Structuring.</span>
-            </h1>
-            <p class="text-themeMuted text-base md:text-xl leading-relaxed mb-10 max-w-2xl font-light">
-                Beyond bookkeeping. We engineer robust financial architecture, guarantee absolute IRD/OCR regulatory compliance, and deliver capital growth strategies for elite Nepalese enterprises and FDIs.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 md:gap-6">
-                <button onclick="navigateTo('contact')" class="btn-solid-gold px-8 py-4 rounded text-xs md:text-sm uppercase tracking-widest font-semibold text-center interactable">Consult Senior Partners</button>
-                <button onclick="navigateTo('ai-assistant')" class="btn-gold-fill px-8 py-4 rounded text-xs md:text-sm uppercase tracking-widest font-semibold text-center interactable">Try AI Compliance Assistant</button>
+
+            <div class="home-hero-visual hidden md:grid" aria-hidden="true">
+                <div class="home-hero-orbit home-hero-orbit--outer"></div>
+                <div class="home-hero-orbit home-hero-orbit--inner"></div>
+                <div class="home-hero-core">
+                    <span class="home-hero-monogram">UA</span>
+                    <span class="home-hero-core-label">Financial intelligence</span>
+                </div>
+                <div class="home-hero-float home-hero-float--tax">
+                    <span class="home-hero-float-icon"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                    <span><strong>Tax strategy</strong><small>COMPLIANCE &amp; STRUCTURE</small></span>
+                </div>
+                <div class="home-hero-float home-hero-float--audit">
+                    <span class="home-hero-float-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+                    <span><strong>Audit &amp; assurance</strong><small>CONFIDENCE IN EVERY DECISION</small></span>
+                </div>
+                <div class="home-hero-axis home-hero-axis--horizontal"></div>
+                <div class="home-hero-axis home-hero-axis--vertical"></div>
             </div>
         </div>
     </div>

@@ -86,12 +86,25 @@ test('site-wide motion has a reduced-motion path and preserved SPA routing', () 
     const app = read('public/js/app.js');
     const css = read('public/css/style.css');
     const index = read('public/index.html');
+    const methodology = read('public/pages/methodology.html');
+    const home = read('public/pages/home.html');
 
     assert.match(app, /fetch\(`\/pages\/\$\{baseRoute\}\.html`\)/);
     assert.match(app, /function updateScrollMotion/);
     assert.match(app, /function initProcessSteps/);
     assert.match(app, /function revealVisibleContent/);
     assert.match(app, /pendingRevealTargets/);
+    assert.match(app, /function updateProcessTimelineGeometry/);
+    assert.match(app, /function updateProcessTimelineProgress/);
+    assert.match(app, /function updatePageParallax/);
+    assert.match(app, /updatePageParallax\(\);/);
+    assert.match(css, /\.timeline-line::after[\s\S]*scaleY\(var\(--process-progress, 0\)\)/);
+    assert.match(css, /top: var\(--process-line-top, 28px\)/);
+    assert.match(css, /\.page-parallax-layer[\s\S]*translate3d\(/);
+    assert.match(home, /class="home-hero-visual hidden md:grid"/);
+    assert.match(home, /Corporate Structuring\./);
+    assert.match(methodology, /class="process-nav[\s\S]*?<\/div>\s*<div class="process-steps relative">\s*<div class="timeline-line/);
+    assert.equal((methodology.match(/class="process-step-marker/g) || []).length, 6);
     assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
     assert.match(index, /id="scroll-progress"/);
 });
